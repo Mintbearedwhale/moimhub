@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>모임허브</title>
+  <meta property="og:title" content="모임허브">
+  <meta property="og:description" content="카카오톡에서 바로 모임 열고 참석하기">
+  <link rel="icon" href="data:,">
+  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js" crossorigin="anonymous"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 14px;
+      color: #0f172a; background: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .phone {
+      width: min(412px, calc(100vw - 28px)); max-width: 100vw; height: min(844px, 94vh); min-height: 590px;
+      background: #f8fafc; border-radius: 44px; overflow: hidden; position: relative;
+      display: flex; flex-direction: column; box-shadow: 0 25px 70px #0009, inset 0 0 0 8px #1e293b;
+    }
+    .top { flex: none; background: white; padding: 5px 20px 12px; border-bottom: 1px solid #f1f5f9; }
+    .status { height: 38px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .island { position: absolute; width: 112px; height: 28px; top: 9px; left: 50%; transform: translateX(-50%); border-radius: 30px; background: #090d16; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo { width: 28px; height: 28px; border-radius: 9px; background: #fee500; display: grid; place-items: center; font-size: 14px; font-weight: 900; }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+    .profile-caption { margin-top: 2px; color: #64748b; font-size: 11px; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; }
+    .reset { border: 0; border-radius: 20px; padding: 6px 10px; color: #334155; background: #f1f5f9; font-size: 11px; }
+    .tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin-top: 13px; padding: 4px; border-radius: 12px; background: #f1f5f9; }
+    .tabs button { border: 0; border-radius: 9px; padding: 7px 2px; background: transparent; color: #475569; font-weight: 700; font-size: 11px; }
+    .tabs button.active { background: #0f172a; color: white; box-shadow: 0 1px 2px #0002; }
+    main { flex: 1; overflow-y: auto; padding: 14px; scrollbar-width: none; }
+    main::-webkit-scrollbar { display: none; }
+    .timeline-row { display: flex; align-items: stretch; gap: 10px; }
+    .time-col { width: 38px; flex: none; display: flex; align-items: center; flex-direction: column; padding-top: 4px; }
+    .date-label { color: #334155; font-size: 11px; font-weight: 700; }
+    .time-label { margin: 2px 0 5px; color: #94a3b8; font-size: 10px; }
+    .event-dot { z-index: 1; width: 28px; height: 28px; border: 1px solid #e2e8f0; border-radius: 50%; display: grid; place-items: center; background: white; }
+    .timeline-line { width: 2px; flex: 1; margin-top: 5px; background: #e2e8f0; }
+    .event-card { flex: 1; min-width: 0; margin-bottom: 9px; padding: 13px; border: 1px solid #f1f5f9; border-radius: 17px; background: white; box-shadow: 0 1px 3px #0f172a0c; cursor: pointer; }
+    .event-card:hover { border-color: #cbd5e1; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+    .chip { padding: 3px 7px; border-radius: 20px; background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 700; }
+    .chip.lock { color: #e11d48; background: #fff1f2; }
+    .chip.approval { color: #4f46e5; background: #eef2ff; }
+    .share { color: #cbd5e1; font-size: 15px; }
+    .event-card h2 { margin: 9px 0; font-size: 13px; line-height: 1.45; }
+    .notice { padding: 7px 9px; border: 1px solid #fde68a; border-radius: 11px; background: #fffbeb; color: #713f12; font-size: 10px; line-height: 1.45; }
+    .event-info { margin-top: 8px; color: #64748b; font-size: 10px; line-height: 1.8; }
+    .location { color: #0f766e; font-weight: 700; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; font-size: 10px; }
+    .joined { color: #0f766e; font-weight: 700; }
+    .fee { font-weight: 800; }
+    .seat-link { margin-right: 9px; border: 0; border-radius: 8px; padding: 4px 7px; background: #f0fdfa; color: #0f766e; font-size: 10px; font-weight: 800; }
+    nav { display: flex; flex: none; justify-content: space-around; align-items: center; padding: 8px 15px 10px; border-top: 1px solid #e2e8f0; background: white; }
+    nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: #334155; font-size: 10px; font-weight: 600; }
+    .plus { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #0f172a; color: white; font-size: 18px; }
+    .overlay { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: #0008; backdrop-filter: blur(2px); }
+    .overlay.hidden { display: none; }
+    .modal { width: 100%; max-width: 360px; max-height: 86%; overflow: auto; padding: 18px; border-radius: 24px; background: white; box-shadow: 0 20px 50px #0003; }
+    .modal.detail-modal { max-height: 94%; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
+    .modal-head h3 { margin: 0; font-size: 14px; }
+    .close { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #f1f5f9; color: #64748b; }
+    .modal-content { color: #475569; font-size: 12px; line-height: 1.7; }
+    .modal-content .notice { margin: 12px 0; }
+    .action { width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius: 12px; background: #fee500; color: #111827; font-weight: 800; }
+    .action.dark { background: #0f172a; color: white; }
+    .form-row { margin: 10px 0; }
+    .form-row label { display: block; margin-bottom: 4px; color: #475569; font-weight: 700; }
+    .form-row input, .form-row select { width: 100%; padding: 9px 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .calendar, .generic-panel { padding: 14px; border: 1px solid #f1f5f9; border-radius: 17px; background: white; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; text-align: center; }
+    .cal-grid button { min-height: 38px; border: 0; border-radius: 10px; background: transparent; font-size: 11px; }
+    .cal-grid button.has { background: #eff6ff; color: #0369a1; }
+    .cal-grid button.sel { background: #0f172a; color: white; }
+    .empty { padding: 22px 10px; color: #94a3b8; text-align: center; font-size: 12px; }
+    .region-list { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .region-list button, .profile-item { border: 1px solid #e2e8f0; border-radius: 20px; padding: 6px 10px; background: #f8fafc; font-size: 11px; }
+    .profile-item { display: block; width: 100%; margin: 7px 0; border-radius: 14px; text-align: left; }
+    .section { margin: 12px 0; padding: 12px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; }
+    .section h4 { margin: 0 0 9px; color: #0f172a; font-size: 12px; }
+    .section p { margin: 5px 0; }
+    .muted { color: #64748b; font-size: 10px; }
+    .form-row textarea { width: 100%; min-height: 64px; resize: vertical; padding: 9px 10px; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+    .form-grid .form-row { min-width: 0; }
+    .form-row input[type="radio"] { width: auto; margin-right: 4px; }
+    .radio-row { display: flex; gap: 12px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .radio-row label { display: flex; align-items: center; margin: 0; font-weight: 600; }
+    .seat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding: 28px 8px 10px; border: 1px dashed #cbd5e1; border-radius: 14px; background: #f8fafc; position: relative; }
+    .seat-grid::before { content: "모임 공간 · 자리 배치"; position: absolute; top: 8px; left: 0; width: 100%; text-align: center; color: #64748b; font-size: 9px; font-weight: 700; }
+    .seat { min-width: 0; min-height: 42px; border: 1px solid #cbd5e1; border-radius: 11px; background: white; color: #334155; font-size: 9px; font-weight: 800; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+    .seat.selected, .seat.assigned { border-color: #0f766e; background: #ccfbf1; color: #115e59; }
+    .seat-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .seat-actions button, .small-action { border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 8px; background: #fff; color: #334155; font-size: 10px; font-weight: 700; }
+    .seat-actions button.primary { border-color: #0f766e; background: #0f766e; color: white; }
+    .attendee { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .attendee:last-child { border-bottom: 0; }
+    .attendee-name { min-width: 0; color: #1e293b; font-weight: 700; }
+    .attendee-meta { color: #64748b; font-size: 9px; }
+    .checks { display: flex; gap: 4px; flex: none; }
+    .checks button { border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 6px; background: white; color: #64748b; font-size: 9px; font-weight: 700; }
+    .checks button.on { border-color: #99f6e4; background: #f0fdfa; color: #0f766e; }
+    .guest-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; align-items: end; }
+    .guest-form input, .guest-form select, .seat-select { width: 100%; min-width: 0; padding: 7px; border: 1px solid #e2e8f0; border-radius: 9px; background: white; font-size: 10px; }
+    .guest-form button { padding: 7px 8px; border: 0; border-radius: 9px; background: #0f766e; color: white; font-size: 10px; font-weight: 800; }
+    .change-item { padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 10px; }
+    .change-item:last-child { border-bottom: 0; }
+    .copy-btn { margin-left: 6px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 2px 6px; background: #f8fafc; color: #334155; font-size: 9px; font-weight: 700; vertical-align: middle; }
+    .combined-board { display: grid; grid-template-columns: minmax(0, 1.35fr) 126px; gap: 8px; align-items: stretch; }
+    .board-preview-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .board-preview { position: relative; min-height: 220px; border: 1px solid #dce2e8; border-radius: 14px; background-color: #f5f6f7; background-image: linear-gradient(#e2e6ea 1px, transparent 1px), linear-gradient(90deg, #e2e6ea 1px, transparent 1px); background-size: 16px 16px; overflow: hidden; }
+    .pv-table { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1.2px solid #94a3b8; border-radius: 8px; background: white; color: #1e293b; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); box-shadow: 0 3px 8px #0f172a14; font-size: 7px; font-weight: 700; padding: 2px; text-align: center; }
+    .pv-table.round { border-radius: 50%; }
+    .pv-chair { position: absolute; width: 17px; height: 17px; border-radius: 50%; border: 1px solid #94a3b8; background: white; color: #334155; transform: translate(-50%, -50%); display: grid; place-items: center; font-size: 6.5px; font-weight: 800; }
+    .pv-chair.assigned { border-color: #14b8a6; background: #ccfbf1; color: #115e59; }
+    .pv-chair.overbooked { border-style: dashed; border-color: #e11d48; background: #fff1f2; color: #9f1239; }
+    .board-attendees { display: flex; flex-direction: column; gap: 5px; max-height: 260px; overflow-y: auto; padding: 6px; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; }
+    .att-card { padding: 6px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; }
+    .att-card.me { border-color: #0f766e; background: #f0fdfa; }
+    .att-card.guest { border-color: #fde68a; background: #fffbeb; }
+    .att-name { font-size: 10px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .att-role { font-size: 8px; color: #64748b; }
+    .att-btns { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 4px; }
+    .att-btns button { border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 5px; background: white; color: #475569; font-size: 8px; font-weight: 700; }
+    .att-btns button.on { border-color: #0f766e; background: #0f766e; color: white; }
+    .att-btns button.leave { border-color: #fecdd3; background: #fff1f2; color: #be123c; }
+    .handover-box { padding: 9px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+    .handover-list { display: flex; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto; margin: 6px 0; }
+    .handover-list label { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; color: #334155; }
+    .handover-list input { width: auto; }
+    .region-layout { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 8px; align-items: start; }
+    .region-sidebar { display: flex; flex-direction: column; gap: 5px; max-height: 260px; overflow: auto; }
+    .region-sidebar h4 { position: sticky; top: 0; margin: 0; padding: 5px 0; background: #f8fafc; color: #64748b; font-size: 9px; }
+    .region-sidebar button { display: flex; justify-content: space-between; gap: 3px; padding: 7px 6px; border: 1px solid #e2e8f0; border-radius: 9px; background: white; color: #334155; text-align: left; font-size: 9px; }
+    .region-sidebar button.active { border-color: #0f766e; background: #0f766e; color: white; font-weight: 800; }
+    .region-content { min-width: 0; }
+    .region-summary { display: flex; justify-content: space-between; padding: 11px 2px 8px; font-size: 11px; }
+    .region-summary span { color: #64748b; }
+    .region-map { padding: 7px; border: 1px solid #e2e8f0; border-radius: 15px; background: white; }
+    .map-canvas { width: 100%; }
+    .map-caption { display: flex; justify-content: space-between; gap: 4px; color: #334155; font-size: 8px; }
+    .map-caption span { color: #0f766e; font-weight: 700; }
+    .region-map svg { display: block; width: 100%; height: 180px; }
+    .region-map path { stroke: white; stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .15s; }
+    .region-map path:hover { fill: #5eead4 !important; }
+    .map-tap-target { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+    .map-tap-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+    .map-attribution { margin-top: 4px; color: #94a3b8; font-size: 8px; line-height: 1.4; }
+    .map-attribution a { color: #64748b; }
+    .day-icons { display: block; margin-top: 1px; font-size: 9px; line-height: 1; white-space: nowrap; }
+    .form-row.hidden { display: none; }
+    .seat-editor-overlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 8px; background: rgba(10,15,26,.82); backdrop-filter: blur(10px); }
+    .seat-editor-overlay.hidden { display: none; }
+    .layout-modal { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; min-height: 0; padding: 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 28px; background: linear-gradient(145deg,#f8fafc 0%,#eef2f6 100%); box-shadow: 0 28px 80px #020617cc; }
+    .layout-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .layout-header strong { display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; letter-spacing: -.2px; }
+    .layout-header small { color: #64748b; font-size: 9px; }
+    .layout-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 4px 2px 7px; scrollbar-width: none; }
+    .layout-toolbar button { min-width: 62px; padding: 7px 8px; border: 1px solid #dde3ea; border-radius: 12px; background: rgba(255,255,255,.92); color: #334155; font-size: 9px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px #0f172a0d; }
+    .layout-toolbar button:hover { border-color: #0f766e; color: #0f766e; transform: translateY(-1px); }
+    .layout-toolbar button span { display: block; font-size: 16px; }
+    .layout-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 106px; gap: 7px; flex: 1; min-height: 0; }
+    .layout-board { position: relative; min-width: 0; min-height: 260px; overflow: hidden; border: 1px solid #dce2e8; border-radius: 18px; background-color: #f5f6f7; background-image: linear-gradient(#e2e6ea 1px, transparent 1px), linear-gradient(90deg,#e2e6ea 1px,transparent 1px), radial-gradient(circle at 1px 1px,#cbd5e1 1px,transparent 1.2px); background-size: 20px 20px,20px 20px,20px 20px; box-shadow: inset 0 1px 12px #0f172a08; touch-action: none; user-select: none; }
+    .layout-board::before { content: "자석 정렬 가이드 · 드래그하여 이동"; position: absolute; top: 7px; left: 7px; z-index: 1; padding: 5px 7px; border: 1px solid #e2e8f0; border-radius: 8px; background: rgba(255,255,255,.92); color: #64748b; font-size: 8px; pointer-events: none; }
+    .floor-table { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 76px; height: 60px; border: 1.5px solid #a4acb6; border-radius: 13px; background: linear-gradient(145deg,#ffffff,#edf1f4); color: #1e293b; box-shadow: 0 7px 14px #0f172a1f, inset 0 1px 0 white; transform: translate(-50%,-50%) rotate(var(--table-rotation,0deg)); cursor: grab; touch-action: none; transition: box-shadow .12s,border-color .12s; }
+    .floor-table:active { cursor: grabbing; }
+    .floor-table.selected { outline: 3px solid #0f766e; outline-offset: 2px; }
+    .floor-table-inner { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; transform:rotate(calc(-1 * var(--table-rotation,0deg))); }
+    .floor-table-inner span { font-size:15px; line-height:1; }
+    .floor-table-inner b { max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8px; }
+    .floor-table-inner small { font-size:7px; font-weight:800; }
+    .floor-table.round { width: 68px; height: 68px; border-radius: 50%; }
+    .floor-table.bar { width: var(--bar-width,94px); height: 42px; border-radius: 12px; }
+    .floor-table.two { width: 62px; height: 48px; }
+    .floor-table.six { width: 84px; height: 66px; }
+    .floor-table span { font-size: 15px; line-height: 1; }
+    .floor-table b { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 8px; }
+    .floor-table small { font-size: 7px; font-weight: 800; }
+    .floor-chair { position: absolute; z-index: 4; width: 24px; height: 24px; padding: 0; border: 1.5px solid #94a3b8; border-radius: 50%; background: #fff; color: #334155; box-shadow: 0 3px 8px #0f172a26; transform: translate(-50%,-50%); font-size: 8px; font-weight: 900; cursor: pointer; }
+    .floor-chair.assigned { border-color: #14b8a6; background: #ccfbf1; color: #115e59; box-shadow: 0 0 0 3px #ccfbf180,0 3px 8px #0f172a26; }
+    .floor-chair.selected { outline: 3px solid #f59e0b; outline-offset: 1px; }
+    .floor-chair.overbooked { border-style: dashed; border-color: #e11d48; background: #fff1f2; color: #9f1239; }
+    .seat-attendee-panel { min-width: 0; display:flex; flex-direction:column; overflow:hidden; padding: 8px 6px; border: 1px solid #dde3ea; border-radius: 14px; background: rgba(255,255,255,.96); box-shadow: 0 4px 14px #0f172a0d; }
+    .attendee-list { flex:1; min-height:0; overflow-y:auto; }
+    .table-menu-summary { flex:none; margin-top:6px; padding-top:6px; border-top:1px solid #e2e8f0; color:#475569; font-size:8px; line-height:1.35; }
+    .seat-attendee-panel h4 { margin: 0 0 5px; color: #0f172a; font-size: 10px; }
+    .seat-attendee-panel .muted { font-size: 8px; line-height: 1.35; }
+    .attendee-option { display: block; width: 100%; margin: 5px 0; padding: 6px 4px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #334155; text-align: left; font-size: 8px; line-height: 1.2; }
+    .attendee-option.assigned { border-color: #5eead4; background: #f0fdfa; color: #115e59; font-weight: 800; }
+    .layout-status { min-height: 24px; color: #64748b; font-size: 9px; line-height: 1.4; }
+    .layout-done { flex: none; border: 0; border-radius: 12px; padding: 9px; background: #0f172a; color: white; font-size: 11px; font-weight: 800; }
+    .layout-radial { position: absolute; z-index: 8; width: 188px; height: 188px; border: 0; border-radius: 50%; background: transparent; box-shadow: none; transform: translate(-50%,-50%); pointer-events: none; }
+    .radial-item { position: absolute; width: 48px; min-height: 34px; padding: 3px 2px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font-size: 7px; font-weight: 800; line-height: 1.12; box-shadow: 0 5px 14px #0f172a35; transform: translate(-50%,-50%); pointer-events: auto; }
+    .radial-item span { display: block; font-size: 15px; }
+    .radial-center { position: absolute; top: 50%; left: 50%; width: 35px; height: 35px; border: 0; border-radius: 50%; background: #0f766e; color: white; font-size: 12px; transform: translate(-50%,-50%); }
+    .table-name-popover { position: absolute; z-index: 10; top: 42px; left: 8px; right: 8px; display: flex; gap: 5px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 12px; background: white; box-shadow: 0 6px 20px #0003; }
+    .table-name-popover input { flex: 1; min-width: 0; padding: 7px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 10px; }
+    .table-name-popover button { border: 0; border-radius: 8px; padding: 6px; background: #0f766e; color: white; font-size: 9px; font-weight: 800; }
+    .table-menu-popover { position: absolute; z-index: 10; top: 42px; left: 8px; right: 8px; padding: 9px; border: 1px solid #dde3ea; border-radius: 14px; background: rgba(255,255,255,.98); box-shadow: 0 10px 30px #0f172a2e; }
+    .table-menu-popover strong { display: block; margin-bottom: 6px; font-size: 10px; }
+    .table-menu-popover input { width: 100%; margin: 3px 0; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 10px; }
+    .table-menu-popover .menu-actions { display: flex; gap: 5px; margin-top: 6px; }
+    .table-menu-popover button { flex: 1; border: 0; border-radius: 8px; padding: 7px; background: #0f766e; color: white; font-size: 9px; font-weight: 800; }
+    .table-menu-popover button.secondary { background: #e2e8f0; color: #334155; }
+    .table-rotation-popover { position:absolute; z-index:10; top:42px; left:8px; right:8px; display:grid; grid-template-columns:1fr auto; align-items:center; gap:7px; padding:9px; border:1px solid #dde3ea; border-radius:14px; background:white; box-shadow:0 10px 30px #0f172a2e; }
+    .table-rotation-popover input { width:100%; accent-color:#0f766e; }
+    .table-rotation-popover output { min-width:42px; font-size:10px; font-weight:800; color:#0f766e; text-align:right; }
+    .table-rotation-popover button { grid-column:1/-1; border:0; border-radius:8px; padding:7px; background:#0f172a; color:white; font-size:9px; font-weight:800; }
+    .draft-layout-summary { display: flex; justify-content: space-between; align-items: center; gap: 7px; padding: 9px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 10px; }
+    .draft-layout-summary button { border: 0; border-radius: 9px; padding: 7px 9px; background: #0f766e; color: white; font-size: 9px; font-weight: 800; }
+    .mini-layout { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-table { padding: 5px 7px; border: 1px solid #d6b68e; border-radius: 8px; background: #f5e8d5; color: #5b3b20; font-size: 9px; }
+    .region-map svg { touch-action: manipulation; user-select: none; }
+    .toast { position: absolute; z-index: 10; bottom: 72px; left: 50%; transform: translateX(-50%); padding: 9px 14px; border-radius: 20px; background: #0f172a; color: white; font-size: 11px; white-space: nowrap; }
+    @media (max-height: 680px) { .phone { height: 96vh; min-height: 0; } .top { padding-bottom: 8px; } }
+
+    /* 모바일 우선 */
+    body{padding:0;min-height:100dvh;background:#dfe5ec;color:#1b2430}
+    .phone{width:min(480px,100vw);height:100dvh;min-height:0;border-radius:0;box-shadow:none;background:#f3f5f8}
+    .top{padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:#fee500;border:0}
+    .logo{background:#1b2430;color:#fee500}.brand h1{font-size:19px}.profile-caption{color:#4d4300;font-size:13px}
+    .tabs{background:#0000000d}.tabs button{min-height:40px;font-size:14px}.tabs button.active{background:#fff;color:#1b2430}
+    nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}nav button{min-width:72px;min-height:48px;font-size:12px}
+    .event-card{padding:16px;border-radius:14px}.event-card h2{font-size:17px}
+    .chip,.notice,.card-bottom,.seat-link,.muted,.att-role,.change-item,.att-btns button,.guest-form button{font-size:12px}
+    .event-info,.modal-content,.att-name{font-size:14px}.date-label{font-size:13px}.time-label{font-size:11px}
+    .small-action,.seat-link,.att-btns button,.copy-btn{min-height:34px}.close{width:40px;height:40px}
+    input,select,textarea,.guest-form input,.guest-form select{font-size:16px!important}
+    .action{min-height:48px;font-size:15px}
+    .overlay{align-items:end;padding:0}.modal,.modal.detail-modal{max-width:none;max-height:92%;border-radius:20px 20px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+    .modal-head h3{font-size:17px}
+    .combined-board{grid-template-columns:1fr}.board-attendees{max-height:none}
+    .toast{z-index:30;white-space:normal;width:max-content;max-width:86%;font-size:13px}
+    .past{opacity:.6}
+    :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+    .crumbs,.kids{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;align-items:center}
+    .crumbs button{border:0;background:none;padding:6px 2px;font-size:15px;font-weight:800;color:#64748b}
+    .crumbs button:last-child{color:#1b2430}
+    .kids button{flex:none;border:0;border-radius:18px;padding:8px 12px;background:#fff;font-size:13px}
+    .kids button.active{background:#1b2430;color:#fff}
+    #mapCanvas{margin:0 -10px}#mapCanvas svg{display:block;width:100%;height:auto}
+    #mapCanvas path{stroke:#fff;stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+    .map-attribution{text-align:right;margin:0 0 8px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 2px;border:0;border-top:1px solid #dde3ea;background:none;text-align:left;font-size:14px}
+    .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.row small{flex:none;color:#64748b}
+    .bar{display:flex;gap:6px}.bar button{margin:0;white-space:nowrap}.bar .action{flex:1}.bar .small-action{min-height:48px;padding:0 12px}
+    .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:10px 0;background:#e2e8f0;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+    .facts div{background:#fff;padding:8px;font-size:11px;color:#64748b}.facts b{display:block;color:#1b2430;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+    .facts .wide{grid-column:span 2}
+    .att-card{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 10px;min-height:44px}
+    .att-card .att-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .att-card .att-btns{margin:0;flex:none;flex-wrap:nowrap}
+    .guest-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.guest-form button{white-space:nowrap;min-height:40px}
+    .tabs button,nav button>span,.bar .small-action{font-size:22px}.bar .action{font-size:20px}.facts div{font-size:15px}.form-row label{font-size:18px}
+    nav button>span:not(.plus){font-size:24px}.guest-form button{font-size:20px;min-width:44px}
+    .drill{display:grid;grid-template-columns:100px minmax(0,1fr);gap:4px;align-items:start;margin:-4px -8px 0 -6px}
+    #drillMenu{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}
+    #drillMenu button{flex:none;display:flex;justify-content:space-between;gap:4px;min-height:40px;align-items:center;padding:6px 8px;border:0;border-radius:10px;background:#fff;font-size:12px;text-align:left;overflow-wrap:anywhere}
+    #drillMenu span{min-width:0}
+    #drillMenu button.active,#drillMenu .up{background:#1b2430;color:#fff}
+    .drill #mapCanvas{margin:0}
+    #regionMeetups .event-card{margin-bottom:6px;padding:12px}
+    #regionMeetups .event-card h2{margin:6px 0}
+    .header-row{gap:8px}.header-row .tabs{margin:0 0 0 auto;grid-template-columns:repeat(3,40px);padding:3px}
+    .brand{min-width:0}.brand>div:last-child{min-width:0;white-space:nowrap;overflow:hidden}
+    .card-head,.section .head,.inline,.facts .full{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .event-card .card-head h2{margin:0;min-width:0}.card-head button{flex:none}
+    .event-card{padding:10px 12px}.event-card .notice,.event-info{margin-top:6px}.card-bottom{margin-top:4px;padding-top:4px}
+    .facts .full{grid-column:1/-1;padding:4px 8px}.section .head h4{margin:0}.section .head{margin-bottom:6px}
+    .inline input{flex:1;min-width:0;padding:8px}
+    .linked .timeline-line{background:#f59e0b;width:5px}.node .event-dot{border:3px solid #f59e0b}
+    .linked .timeline-line{margin-bottom:-4px}
+    .header-row .tabs{grid-template-columns:repeat(4,34px);gap:2px}.header-row{gap:5px}.brand h1{font-size:17px}
+    .pick,.teams,.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button{border:0;border-radius:16px;background:#f1f5f9;padding:20px;font-size:40px}.pick small{display:block;font-size:14px}
+    .team{display:flex;flex-direction:column;gap:4px}.teams{margin-top:8px}.teams select,.inline select,.points select{min-width:0;min-height:36px;border:1px solid #dde3ea;border-radius:8px;background:#fff}
+    #format{flex:1}.rounds{display:flex;gap:10px;overflow-x:auto;margin-top:8px}.rounds>div{flex:0 0 150px}
+    .match{gap:2px;margin:6px 0}.match button{min-height:40px;border:1px solid #dde3ea;border-radius:8px;background:#fff;color:#1b2430}.match button.win{background:#fee500;font-weight:800}
+    .champ{font-size:20px;font-weight:800;text-align:center}.points{width:100%;text-align:center;margin-top:8px}.points select{width:100%}
+    .board{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:start}
+    .tcol{display:grid;grid-template-columns:1fr 1fr;gap:6px}.roster{display:flex;flex-direction:column;gap:4px;background:#f1f5f9;border-radius:10px;padding:6px}
+    .board button{min-width:0;min-height:36px;border:1px solid #dde3ea;border-radius:8px;background:#fff;color:#1b2430;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+    .board .thead{background:var(--c);color:#fff;border:0;font-weight:800}.board .slot{border-style:dashed;color:#64748b}.board .slot.full{border-style:solid;color:#1b2430}
+    .board .used{opacity:.4}.board .sel,.tools .sel{outline:3px solid #f59e0b;opacity:1}
+    .ghost{position:fixed;z-index:99;transform:translate(-50%,-130%);pointer-events:none;background:#1b2430;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px}
+    .tree{display:block;width:100%;background:#0f1219;border-radius:12px}
+    .legend{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;font-size:12px}.legend i{display:inline-block;min-width:20px;white-space:nowrap;padding:0 3px;margin-right:4px;border-radius:4px;color:#fff;text-align:center;font-style:normal;font-weight:800}
+    .stage{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#f8fafc}.stage[hidden]{display:none}
+    .stage-head{display:flex;align-items:center;gap:6px}.stage-head .close{margin-left:auto;flex:none;background:#1b2430;color:#fff}.stage-head select{min-height:40px;border-radius:8px;min-width:0}
+    .stage .board{flex:1;min-height:0;align-items:stretch}.stage .tcol,.stage .roster{overflow-y:auto;align-content:start}
+    .stage-body{flex:1;overflow-y:auto}.stage-body h3{margin:0 0 6px;text-align:center}
+    .thr{display:flex;gap:2px}.thr .thead{flex:1}.board .ren{width:26px;flex:none}.stage [data-leaf]{cursor:grab}.stage .tree{touch-action:none}
+    .kakao-btn{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#fee500;color:#191919;font-size:16px;font-weight:700}
+    .login{text-align:center}.avatar{width:40px;height:40px;border-radius:14px;object-fit:cover}
+    .header-row .tabs{grid-template-columns:repeat(3,46px)}
+    .tabs button,nav button>span:not(.plus){font-size:17px}.tabs small,nav small{display:block;font-size:10px;font-weight:700;line-height:1.2}
+    .bar .action,.bar .small-action{font-size:14px;min-height:42px;padding:0 9px;white-space:nowrap}
+    .small-action{white-space:nowrap;font-size:12px;width:auto}.close{font-size:18px}
+    .modal-content .form-row{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:6px;margin:6px 0}
+    .modal-content .form-row label{font-size:12px;margin:0;white-space:nowrap}
+    .modal-content .form-grid{gap:6px;margin:0}.modal-content .form-grid .form-row{grid-template-columns:auto minmax(0,1fr);gap:4px}
+    .modal-content .form-grid.three .form-row{display:block}.modal-content .form-row .form-grid{margin:0}
+    .modal-content input:not([type=radio]),.modal-content select{min-height:36px;padding-top:4px;padding-bottom:4px;width:100%;min-width:0}
+    .modal-content textarea{min-height:0;height:52px}
+    .facts div{padding:4px 7px;font-size:11px}.section{margin-top:8px;padding:8px}.modal-content p{margin:6px 0}
+    .stage-head{gap:4px}.stage-head .small-action{padding:0 6px}.stage-head select{font-size:14px!important}
+    .modal-content .hidden{display:none!important}
+    .modal-content .form-row:has(#path1){display:block}
+    .link{margin-top:14px;border:0;background:none;color:#64748b;font-size:13px;text-decoration:underline}
+    .acc{margin-top:6px}.acc label{flex:0 0 92px;font-size:12px}.section .inline input{min-width:0;flex:1;padding:6px}
+    span[role=button].att-name{text-decoration:underline;cursor:pointer}button.chip{border:0;min-height:30px}
+    /* 폼: 라벨은 위, 2열 격자에 맞춤, 8px 간격 */
+    .modal-content .form-row,.modal-content .form-grid .form-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0 0 8px;min-width:0}
+    .modal-content .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;align-items:end}
+    .modal-content .form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.modal-content .form-row .form-grid{margin:0}
+    .modal-content .form-row>label{font-size:12px;font-weight:700;color:#475569;text-align:left}.form-row em{color:#dc2626;font-style:normal;margin-left:2px}
+    .modal-content .form-row input:not([type=radio]),.modal-content .form-row select{box-sizing:border-box;width:100%;height:44px;min-width:0;margin:0;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px;background:#fff}
+    .modal-content textarea{box-sizing:border-box;width:100%;height:56px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px}
+    .modal-content .radio-row{display:grid;grid-template-columns:1fr 1fr;height:44px;margin:0;padding:0;align-items:center;justify-items:center;border:1px solid #cbd5e1;border-radius:10px}
+    .radio-row label{display:flex;align-items:center;gap:1px;font-size:11px;white-space:nowrap}.radio-row input{width:13px;height:13px;margin:0 2px 0 0}
+    .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.cats button{height:48px;font-size:24px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}
+    .cats button[aria-pressed=true]{border:2px solid #1b2430;background:#fee500}
+    .modal-content>.action:last-child{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 6px #fff}
+    .generic-panel .inline>b{margin-right:auto}
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header class="top">
+      <div class="header-row">
+        <div class="brand"><div class="logo">모</div><div><h1>모임허브</h1><div class="profile-caption" id="profileCaption">💛 이용희 (카카오 기본)</div></div></div>
+        <div class="tabs">
+        <button id="tab-timeline" onclick="setView('timeline')">🕒<small>일정</small></button>
+        <button id="tab-calendar" onclick="setView('calendar')">📅<small>달력</small></button>
+          <button id="tab-online" aria-label="온라인" onclick="setView('online')">🎮<small>온라인</small></button>
+      </div>
+      </div>
+    </header>
+    <main id="main"></main>
+    <nav>
+      <button onclick="setView('timeline')" aria-label="타임라인"><span>🏠</span><small>홈</small></button>
+      <button onclick="openCreate()" aria-label="새 모임"><span class="plus">+</span><small>새 모임</small></button>
+      <button onclick="setView('mypage')" aria-label="마이"><span>👤</span><small>마이</small></button>
+    </nav>
+    <div id="modal" class="overlay hidden" onclick="if(event.target===this)closeModal()">
+      <section class="modal">
+        <div class="modal-head"><h3 id="modalTitle"></h3><button class="close" onclick="closeModal()">✕</button></div>
+        <div id="modalContent" class="modal-content"></div>
+      </section>
+    </div>
+    <div id="stage" class="stage" hidden></div>
+    <div id="seatEditorOverlay" class="seat-editor-overlay hidden" onclick="if(event.target===this)closeSeatEditor()">
+      <section class="layout-modal" onclick="event.stopPropagation()">
+        <div class="layout-header"><div><strong id="layoutTitle">자리 배치 도면</strong><small id="layoutSubtitle">테이블을 놓고 의자를 배치하세요</small></div><button class="close" onclick="closeSeatEditor()">✕</button></div>
+        <div id="layoutToolbar" class="layout-toolbar"></div>
+        <div class="layout-workspace">
+          <div id="layoutBoard" class="layout-board" onpointermove="moveLayoutPointer(event)" onpointerup="endLayoutPointer(event)" onpointercancel="cancelLayoutPointer(event)" oncontextmenu="event.preventDefault()"></div>
+          <aside id="seatAttendeePanel" class="seat-attendee-panel"></aside>
+        </div>
+        <div id="layoutStatus" class="layout-status"></div>
+        <button class="layout-done" onclick="closeSeatEditor()">배치 저장</button>
+      </section>
+    </div>
+  </div>
+  <script>
+    const CATEGORIES=['🏃 운동·러닝방','🍽️ 맛집·카페방','🎲 보드게임방','💻 스터디·개발방'];
+    const TABLE_TYPES={
+      two:{name:'2인 테이블',icon:'▱',capacity:2,shape:'two',width:62,height:48},
+      four:{name:'4인 테이블',icon:'▦',capacity:4,shape:'four',width:76,height:60},
+      six:{name:'6인 테이블',icon:'▤',capacity:6,shape:'six',width:84,height:66},
+      round:{name:'원형 테이블',icon:'◯',capacity:4,shape:'round',width:68,height:68},
+      bar:{name:'바 테이블',icon:'▬',capacity:2,shape:'bar',width:94,height:42}
+    };
+    const main=document.getElementById('main');
+    const KAKAO_JS_KEY='af39fca04b64a16c957e290de1508f73';
+    let CURRENT_USER='';
+    let kakaoProfile=null;
+    let view='timeline',selectedDay=24,calendarYear=2026,calendarMonth=12;
+    let draftLayout=[],editingMeetupId=null;
+    let layoutEditor={scope:null,meetupId:null,selectedTableId:null,selectedChairId:null,drag:null,holdTimer:null,longPressed:false,radialMenu:null,menuX:50,menuY:50,swapTableId:null,nameEditorOpen:false,menuEditorOpen:false,rotationEditorOpen:false,changed:false};
+
+    function escapeHtml(value) {
+      return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function dateLabel(iso) {
+      if(!iso) return '';
+      const date=new Date(`${iso}T12:00:00`);
+      return `${iso.slice(5).replace('-','.')}(${['일','월','화','수','목','금','토'][date.getDay()]})`;
+    }
+    function money(value) { return Number(value)>0?`${Number(value).toLocaleString('ko-KR')}원`:'🆓 무료'; }
+    function attendee(id,name,type='member',guestOf=null,checkedIn=false,feePaid=false) {
+      return {id,name,type,guestOf,checkedIn,feePaid};
+    }
+    function createTable(id,type,x,y,label) { return {id,type,x,y,label,rotation:0,menu:[],chairs:[]}; }
+    function defaultTables(prefix,people=[]) {
+      const tables=[createTable(`${prefix}-table-1`,'round',37,45,'원형 테이블 1'),createTable(`${prefix}-table-2`,'bar',72,63,'바 테이블 1')];
+      people.forEach((person,index)=>{
+        const table=tables[index<4?0:1];
+        if(table.chairs.length<TABLE_TYPES[table.type].capacity)table.chairs.push({id:`${table.id}-chair-${table.chairs.length+1}`,attendeeId:person.id});
+      });
+      return tables;
+    }
+    let meetups=[];
+
+    function setView(next) { view=next;render();refresh(); }
+    async function refresh() { if(!ready||view==='mypage')return;await queue;if(await pull())render(); }
+    addEventListener('visibilitychange',()=>{if(!document.hidden&&$('modal').classList.contains('hidden')&&!stage)refresh();});
+    function shiftCalendarMonth(delta) {
+      const next=new Date(calendarYear,calendarMonth-1+delta,1);
+      calendarYear=next.getFullYear();calendarMonth=next.getMonth()+1;
+      selectedDay=Math.min(selectedDay,new Date(calendarYear,calendarMonth,0).getDate());render();
+    }
+    function showModal(title,html,detail=false) {
+      const t=document.getElementById('modalTitle'),box=document.querySelector('.modal'),overlay=document.getElementById('modal');
+      const fresh=t.textContent!==title||overlay.classList.contains('hidden');
+      t.textContent=title;document.getElementById('modalContent').innerHTML=html;
+      box.classList.toggle('detail-modal',detail);overlay.classList.remove('hidden');
+      if(fresh)box.scrollTop=0;
+      if(!history.state?.modal)history.pushState({modal:true},'');
+    }
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+    function toast(message) {
+      const el=document.createElement('div');el.className='toast';el.textContent=message;
+      document.querySelector('.phone').append(el);setTimeout(()=>el.remove(),1700);
+    }
+    // Netlify 함수(/api)에 연결
+    function netlifyClient() {
+      let listener=()=>{};
+      const call=async(path,body)=>{const r=await fetch(`/api/${path}`,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error);return d;};
+      const emit=u=>listener('AUTH',u?{user:{id:u.id,user_metadata:{name:u.nick,avatar_url:u.avatar}}}:null);
+      return {
+        from(t){const q={t,op:'select',f:{}};const b={select(){return b},insert(v){q.op='insert';q.val=v;return b},update(v){q.op='update';q.val=v;return b},upsert(v){q.op='upsert';q.val=v;return b},delete(){q.op='delete';return b},eq(k,v){q.f[k]=v;return b},
+          then(ok,no){return call('db',q).then(d=>({data:d.data,error:null}),error=>({data:null,error})).then(ok,no);}};return b;},
+        auth:{
+          onAuthStateChange(fn){listener=fn;call('auth/me').then(d=>emit(d.user),()=>toast('서버에 연결하지 못했어요.'));},
+          async signInWithPassword(c){try{emit((await call('auth/admin',c)).user);return {};}catch(error){return {error};}},
+          async signOut(){await call('auth/logout',{});}
+        }
+      };
+    }
+    let sb=null,user=null;
+    const loginButton='<button class="kakao-btn" onclick="loginWithKakao()">💬 카카오 로그인</button>';
+    let isAdmin=false,profiles=[],options={games:{},presets:[]},known=new Map(),ready=false,queue=Promise.resolve();
+    // 다른 사람이 저장한 값은 태그·따옴표를 무해한 문자로 바꾼 뒤에만 화면에 씁니다
+    const clean=v=>typeof v==='string'?v.replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’','\\':'／'}[c])):Array.isArray(v)?v.map(clean):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[clean(k),clean(x)])):v;
+    const pack=m=>JSON.stringify(m,(k,v)=>k==='unlocked'?undefined:v);
+    const canManage=m=>isAdmin||m.hostName===CURRENT_USER;
+    async function pull() {
+      const [a,b,c]=await Promise.all([sb.from('meetups').select('id,v,data'),sb.from('profiles').select('id,name,links'),sb.from('options').select('data')]);
+      if(a.error||b.error||c.error){toast('데이터를 불러오지 못했어요. Netlify 배포 로그를 확인하세요.');return false;}
+      const open=new Set(meetups.filter(m=>m.unlocked).map(m=>m.id));
+      known=new Map();
+      meetups=a.data.map(r=>{const m=clean(r.data);known.set(m.id,{v:r.v,json:pack(m)});if(open.has(m.id))m.unlocked=true;return m;});
+      profiles=clean(b.data);
+      const o=clean(c.data[0]?.data||{});options={games:o.games||{},presets:o.presets||[]};
+      Object.entries(options.games).forEach(([g,modes])=>TAXONOMY['게임'][g]=modes);
+      return true;
+    }
+    async function flush() {
+      for(const m of [...meetups]){
+        const json=pack(m),old=known.get(m.id);
+        if(old?.json===json)continue;
+        const data=JSON.parse(json);
+        const r=old?await sb.from('meetups').update({data,v:old.v+1}).eq('id',m.id).eq('v',old.v).select('id')
+          :await sb.from('meetups').insert({id:m.id,host:user.id,v:1,data}).select('id');
+        if(r.error||!r.data.length){toast('저장하지 못했어요. 최신 내용을 다시 불러옵니다.');closeModal();await pull();render();return;}
+        known.set(m.id,{v:(old?.v||0)+1,json});
+      }
+    }
+    function save() {
+      if(!user)return;
+      document.getElementById('profileCaption').textContent=`${CURRENT_USER}님${isAdmin?' 🔧':''}`;
+      if(ready)queue=queue.then(flush).catch(()=>toast('네트워크 오류로 저장하지 못했어요.'));
+    }
+    async function setUser(u) {
+      if(u&&user?.id===u.id)return;
+      closeModal();stage=null;$('stage').hidden=true;ready=false;isAdmin=false;meetups=[];profiles=[];known=new Map();
+      if(!u){user=null;CURRENT_USER='';$('profileCaption').textContent='로그인 필요';render();return;}
+      const info=u.user_metadata||{};
+      user={id:u.id,name:'',avatar:/^https?:/.test(info.avatar_url||'')?info.avatar_url.replace(/^http:/,'https:'):''};
+      isAdmin=!!(await sb.from('admins').select('uid').eq('uid',u.id)).data?.length;
+      if(!await pull())return;
+      let me=profiles.find(p=>p.id===u.id);
+      if(!me){
+        let name=clean(info.name||info.preferred_username||info.full_name||(isAdmin?'관리자':'카카오 사용자')).slice(0,16);
+        if(profiles.some(p=>p.name===name))name+=`_${u.id.slice(-4)}`;
+        me={id:u.id,name,links:{}};
+        if((await sb.from('profiles').insert(me)).error){toast('프로필을 만들지 못했어요.');return;}
+        profiles.push(me);
+      }
+      user.name=CURRENT_USER=me.name;ready=true;render();openShared();
+    }
+    async function deleteMeetup(id) {
+      if(!confirm('이 모임을 삭제할까요? 되돌릴 수 없어요.'))return;
+      await queue;
+      const r=await sb.from('meetups').delete().eq('id',id).select('id');
+      if(r.error||!r.data.length){toast('삭제 권한이 없거나 실패했어요.');return;}
+      meetups=meetups.filter(m=>m.id!==id);known.delete(id);closeModal();render();toast('모임을 삭제했어요.');
+    }
+    function openAdminLogin() {
+      showModal('관리자 로그인','<div class="form-row"><label>이메일</label><input id="adEmail" type="email" autocomplete="username"></div><div class="form-row"><label>비밀번호</label><input id="adPw" type="password" autocomplete="current-password"></div><button class="action" onclick="adminLogin()">로그인</button>');
+    }
+    async function adminLogin() {
+      if(!sb){toast('서버에 연결할 수 없어요.');return;}
+      const {error}=await sb.auth.signInWithPassword({email:$('adEmail').value.trim(),password:$('adPw').value});
+      if(error)toast('이메일 또는 비밀번호를 확인하세요.');
+    }
+    const ACCOUNTS={instagram:'📸 인스타그램',lol:'🎮 롤 ID',steam:'🕹️ 스팀 ID',discord:'🎧 디스코드',etc:'🔖 기타'};
+    function openProfile(name,back) {
+      const p=profiles.find(x=>x.name===name);
+      const rows=Object.entries(ACCOUNTS).filter(([k])=>p?.links?.[k]).map(([k,label])=>{const v=escapeHtml(p.links[k]);return `<div class="row"><span>${label} <b>${v}</b></span>${k==='instagram'?`<button class="small-action" data-v="${v}" onclick="window.open('https://instagram.com/'+encodeURIComponent(this.dataset.v.replace('@','')),'_blank','noopener')">열기</button>`:`<button class="small-action" data-v="${v}" onclick="copyAccount(this.dataset.v,'계정')">복사</button>`}</div>`;}).join('');
+      showModal(`👤 ${name}`,(rows||'<div class="empty">아직 등록한 계정이 없어요.</div>')+(back?`<button class="action dark" onclick="details('${back}')">‹ 모임으로</button>`:''));
+    }
+    async function saveProfile() {
+      const me=profiles.find(p=>p.id===user.id),links={};
+      Object.keys(ACCOUNTS).forEach(k=>{const v=clean($(`acc-${k}`).value.trim()).slice(0,60);if(v)links[k]=v;});
+      const {error}=await sb.from('profiles').update({links}).eq('id',user.id);
+      if(error){toast('저장하지 못했어요.');return;}
+      me.links=links;toast('프로필을 저장했어요.');
+    }
+    function myPage() {
+      const links=profiles.find(p=>p.id===user.id)?.links||{},mine=meetups.filter(isJoined);
+      const adminHtml=isAdmin?`<section class="section"><h4>🔧 게임 추가</h4><div class="inline"><input id="gName" placeholder="게임명"><input id="gModes" placeholder="모드1, 모드2"><button class="small-action" onclick="addOption('game')">추가</button></div>${Object.keys(options.games).map(g=>`<button class="small-action" onclick="removeOption('game','${g}')">${g} ✕</button>`).join('')}
+        <h4>🔧 테이블 프리셋</h4><div class="inline"><input id="pName" placeholder="이름"><input id="pSeats" placeholder="4,4,6"><button class="small-action" onclick="addOption('preset')">추가</button></div>${options.presets.map((p,i)=>`<button class="small-action" onclick="removeOption('preset',${i})">${p.name} ✕</button>`).join('')}</section>`:'';
+      return `<section class="generic-panel"><div class="inline">${user.avatar?`<img class="avatar" src="${escapeHtml(user.avatar)}" alt="">`:'👤'}<b>${escapeHtml(user.name)}</b><button class="small-action" onclick="logout()">로그아웃</button></div>
+        ${Object.entries(ACCOUNTS).map(([k,label])=>`<div class="inline acc"><label for="acc-${k}">${label}</label><input id="acc-${k}" maxlength="60" value="${escapeHtml(links[k]||'')}"></div>`).join('')}
+        <button class="action" onclick="saveProfile()">💾 프로필 저장</button></section>${adminHtml}<h4>🎟️ 참석 ${mine.length}</h4>${mine.map(card).join('')}`;
+    }
+    async function addOption(kind) {
+      if(kind==='game'){
+        const name=clean($('gName').value.trim());if(!name){toast('게임명을 입력하세요.');return;}
+        options.games[name]=clean($('gModes').value).split(',').map(x=>x.trim()).filter(Boolean);TAXONOMY['게임'][name]=options.games[name];
+      }else{
+        const name=clean($('pName').value.trim()),seats=$('pSeats').value.split(',').map(Number);
+        if(!name||seats.length>8||!seats.every(n=>[2,4,6].includes(n))){toast('이름과 좌석 수(2·4·6, 최대 8개)를 입력하세요.');return;}
+        options.presets.push({name,seats});
+      }
+      await saveOptions();
+    }
+    async function removeOption(kind,key) {
+      if(kind==='game'){delete options.games[key];delete TAXONOMY['게임'][key];}else options.presets.splice(key,1);
+      await saveOptions();
+    }
+    async function saveOptions() {
+      const {error}=await sb.from('options').upsert({id:1,data:options});
+      toast(error?'관리자만 바꿀 수 있어요.':'저장했어요.');render();
+    }
+    function applyPreset(i) {
+      const p=options.presets[i];if(!p)return;
+      draftLayout=p.seats.map((n,k)=>createTable(`draft-p${k}`,{2:'two',4:'four',6:'six'}[n],25+50*(k%2),18+21*Math.floor(k/2),`테이블 ${k+1}`));
+      draftLayout.forEach((t,k)=>t.chairs=Array.from({length:p.seats[k]},(_,c)=>({id:`${t.id}-c${c}`,attendeeId:null})));
+      renderDraftSeatEditor();toast(`${p.name} 프리셋 적용`);
+    }
+    function openShared() {
+      let id=null;try{id=sessionStorage.getItem('moimhub-open');}catch(e){}
+      if(!id||!user)return;
+      try{sessionStorage.removeItem('moimhub-open');}catch(e){}
+      if(meetups.some(m=>m.id===id))details(id);
+      else showModal('모임을 찾을 수 없어요','<p>삭제되었거나 잘못된 링크예요.</p>');
+    }
+    function initKakao() {
+      try{if(window.Kakao&&!Kakao.isInitialized())Kakao.init(KAKAO_JS_KEY);}catch(e){console.warn(e);}
+      const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+      try{if(q.get('meetup'))sessionStorage.setItem('moimhub-open',q.get('meetup'));}catch(e){}
+      if(q.get('error')||h.get('error')){history.replaceState(null,'',location.pathname);toast('카카오 로그인이 취소되었거나 실패했어요.');}
+      sb=netlifyClient();
+      sb.auth.onAuthStateChange((event,session)=>setTimeout(()=>setUser(session?.user||null),0));
+    }
+    function loginWithKakao() { location.href='/api/auth/kakao'; }
+    async function logout() {
+      if(!confirm('로그아웃할까요?'))return;
+      await sb.auth.signOut({scope:'local'});setUser(null);
+    }
+    function shareMeetupKakao(id) {
+      const m=meetups.find(item=>item.id===id);
+      if(!m)return;
+      const shareUrl=`${window.location.origin}${window.location.pathname}?meetup=${m.id}`;
+      if(window.Kakao&&window.Kakao.isInitialized()&&window.Kakao.Share) {
+        try {
+          window.Kakao.Share.sendDefault({
+            objectType:'feed',
+            content:{
+              title:m.title,
+              description:`${dateLabel(m.date)} ${m.time} · ${m.place}`,
+              imageUrl:'https://placehold.co/600x400/FEE500/0f172a?text=MeetupHub',
+              link:{mobileWebUrl:shareUrl,webUrl:shareUrl}
+            },
+            buttons:[{title:'모임 상세/참석하기',link:{mobileWebUrl:shareUrl,webUrl:shareUrl}}]
+          });
+          return;
+        } catch(e) {}
+      }
+      copyAccount(shareUrl,'모임 링크');
+    }
+    function card(m) {
+      const locked=m.visibility==='private'&&!m.unlocked,past=new Date(`${m.date}T${m.time||'23:59'}`)<new Date(),line=view==='timeline';
+      const state=isJoined(m)?'참석 중':past?'종료':closedReason(m)||'참석 가능';
+      return `<article class="event-card ${past?'past':''}" tabindex="0" onclick="details('${m.id}')" onkeydown="if(event.key==='Enter')details('${m.id}')">
+        <div class="card-head"><h2>${m.visibility==='private'?'🔒 ':''}${line?'':m.emoji+' '}${escapeHtml(m.title)}</h2><button class="small-action" aria-label="공유" title="공유" onclick="event.stopPropagation();shareMeetupKakao('${m.id}')">📤 공유</button></div>
+        ${locked||!m.notice?'':`<div class="notice">📢 ${escapeHtml(m.notice)}</div>`}
+        <div class="event-info">${line?'':`🕒 ${dateLabel(m.date)} ${escapeHtml(m.time)} `}${m.online?'🎮 '+escapeHtml(m.category):'📍 '+(locked?'🔑':escapeHtml(m.place))}</div>
+        <div class="card-bottom"><span><b>${m.attendees.length}/${m.capacity}명</b> <span class="joined">${state}</span></span><span class="fee">${money(m.feeAmount)}</span></div>
+      </article>`;
+    }
+    function renderCalendar() {
+      const year=calendarYear,month=calendarMonth,firstDow=new Date(year,month-1,1).getDay(),daysInMonth=new Date(year,month,0).getDate();
+      const days=Array.from({length:daysInMonth},(_,i)=>i+1);
+      const heads=['일','월','화','수','목','금','토'];
+      const dayEvents=day=>meetups.filter(m=>m.date===`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`);
+      const cells=days.map(day=>{
+        const events=dayEvents(day),icons=events.slice(0,2).map(m=>m.emoji).join(''),extra=events.length>2?`+${events.length-2}`:'';
+        return `<button class="${day===selectedDay?'sel ':''}${events.length?'has':''}" onclick="selectedDay=${day};render()"><span>${day}</span>${events.length?`<span class="day-icons">${icons}${extra}</span>`:''}</button>`;
+      }).join('');
+      const selected=dayEvents(selectedDay);
+      main.innerHTML=`<section class="calendar"><div style="display:flex;align-items:center;justify-content:space-between"><button class="small-action" onclick="shiftCalendarMonth(-1)" aria-label="이전 달">‹</button><b>${year}년 ${month}월 · 모임 ${meetups.filter(m=>m.date.startsWith(`${year}-${String(month).padStart(2,'0')}`)).length}개</b><button class="small-action" onclick="shiftCalendarMonth(1)" aria-label="다음 달">›</button></div><div class="cal-grid">${heads.map((x,i)=>`<b style="color:${i===0?'#f43f5e':i===6?'#2563eb':'#94a3b8'}">${x}</b>`).join('')}${'<span></span>'.repeat(firstDow)}${cells}</div></section><p style="font-size:12px;font-weight:700">${year}.${String(month).padStart(2,'0')}.${String(selectedDay).padStart(2,'0')} 모임 <span style="float:right;color:#64748b">${selected.length}건</span></p>${selected.length?selected.map(card).join(''):'<div class="empty">해당 날짜에 예정된 모임이 없습니다.</div>'}`;
+    }
+    function render() {
+      save();
+      if(!user){main.innerHTML=`<section class="generic-panel login"><b>카카오로 모임을 시작하세요</b>${loginButton}<button class="link" onclick="openAdminLogin()">🔧 관리자 로그인</button></section>`;return;}
+      document.querySelectorAll('.tabs button').forEach(button=>button.classList.toggle('active',button.id===`tab-${view}`));
+      if(view==='timeline') {
+        const list=[...meetups].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+        const on=new Set(),dots=new Set();
+        list.forEach((m,i)=>(m.links||[]).forEach(id=>{const j=list.findIndex(x=>x.id===id);if(j<0)return;dots.add(i).add(j);for(let k=Math.min(i,j);k<Math.max(i,j);k++)on.add(k);}));
+        main.innerHTML=list.map((m,i)=>`<div class="timeline-row ${on.has(i)?'linked':''} ${dots.has(i)?'node':''}"><div class="time-col"><span class="date-label">${dateLabel(m.date).split('(')[0]}</span><span class="time-label">${escapeHtml(m.time)}</span><span class="event-dot" title="${escapeHtml(m.category)}">${m.emoji}</span><span class="timeline-line"></span></div>${card(m)}</div>`).join('');
+      } else if(view==='online') {
+        const list=meetups.filter(m=>m.online).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+        main.innerHTML=list.length?list.map(card).join(''):'<div class="empty">＋를 눌러 온라인 모임을 열어보세요.</div>';
+      } else if(view==='calendar') renderCalendar();
+      else {
+        const joined=meetups.filter(m=>m.attendees.some(a=>a.name===CURRENT_USER));
+        main.innerHTML=myPage();
+      }
+    }
+
+    function openOffline() {
+      draftLayout=defaultTables('draft');editingMeetupId=null;
+      const row=(label,html,id='')=>`<div class="form-row" ${id}><label>${label}</label>${html}</div>`,req='<em aria-hidden="true">*</em>';
+      const pair=(a,b)=>`<div class="form-grid">${a}${b}</div>`;
+      const radio=(v,t)=>`<label><input type="radio" name="visibility" value="${v}" ${v==='public'?'checked':''} onchange="togglePasswordField()">${t}</label>`;
+      showModal('오프라인 모임',`<input type="hidden" id="category" value="${CATEGORIES[0]}"><div class="cats" role="group" aria-label="카테고리">${CATEGORIES.map((c,i)=>`<button type="button" aria-label="${c}" aria-pressed="${!i}" onclick="pickCategory(this,${i})">${c.split(' ')[0]}</button>`).join('')}</div>`
+        +row(`모임명${req}`,'<input id="newTitle" placeholder="예: 주말 한강 러닝">')
+        +pair(row(`날짜${req}`,'<input id="newDate" type="date" value="2026-12-26">'),row(`시작 시간${req}`,'<input id="newTime" type="time" value="18:30">'))
+        +row('장소 / 상세 위치','<input id="newPlace" placeholder="예: 성수역 3번 출구">')
+        +row('참석 신청 마감','<input id="newDeadline" type="datetime-local" value="2026-12-25T20:00">')
+        +pair(row('정원 (명)','<input id="newCapacity" type="number" inputmode="numeric" min="1" max="40" value="8" onchange="syncDraftCapacity()">'),row('회비 (1인 기준, 무료는 0원)','<input id="newFee" type="number" inputmode="numeric" min="0" step="1000" value="0">'))
+        +pair(row('은행',`<select id="newBank"><option value=""></option>${['카카오뱅크','국민은행','신한은행','우리은행','하나은행','토스뱅크','농협은행'].map(b=>`<option>${b}</option>`).join('')}</select>`),row('공개 설정',`<div class="radio-row">${radio('public','공개')}${radio('private','비공개')}</div>`))
+        +row('입금 계좌','<input id="newAccount" inputmode="numeric" placeholder="계좌번호">')
+        +'<div class="form-row hidden" id="passwordField"><label>입장 비밀번호</label><input id="newPassword" type="password"></div>'
+        +row('모임 내용','<textarea id="newDescription" placeholder="소개와 준비물"></textarea>')
+        +row('공지사항','<textarea id="newNotice" placeholder="참석자에게 보여줄 공지"></textarea>')
+        +(options.presets.length?row('🪑 프리셋',`<select onchange="applyPreset(this.value)"><option value=""></option>${options.presets.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('')}</select>`):'')
+        +row('자리 배치 편집기','<div id="draftSeatEditor"></div>')
+        +'<button class="action" onclick="addMeetup()">모임 등록하기</button>');
+      renderDraftSeatEditor();
+    }
+    function pickCategory(button,i) {
+      $('category').value=CATEGORIES[i];
+      button.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===button));
+    }
+    function togglePasswordField() {
+      const isPrivate=document.querySelector('input[name="visibility"]:checked')?.value==='private';
+      document.getElementById('passwordField')?.classList.toggle('hidden',!isPrivate);
+    }
+    function renderDraftSeatEditor() {
+      const target=document.getElementById('draftSeatEditor');
+      if(!target)return;
+      const chairCount=draftLayout.reduce((sum,table)=>sum+table.chairs.length,0);
+      target.innerHTML=`<div class="draft-layout-summary"><span>테이블 ${draftLayout.length}개 · 의자 ${chairCount}개 배치</span><button onclick="openLayoutEditor('draft')">도면 편집 열기</button></div>`;
+    }
+    function syncDraftCapacity() {
+      const field=document.getElementById('newCapacity');
+      if(field)field.value=Math.max(1,Math.min(40,Number(field.value)||1));
+    }
+    function addMeetup() {
+      const title=document.getElementById('newTitle').value.trim();
+      if(!title){toast('모임명을 입력해주세요.');return;}
+      const d=document.getElementById('newDate').value,tm=document.getElementById('newTime').value;
+      if(!d||!tm){toast('날짜와 시간을 입력해주세요.');return;}
+      if(document.getElementById('newDeadline').value>`${d}T${tm}`){toast('신청 마감은 모임 시작 전이어야 해요.');return;}
+      const visibility=document.querySelector('input[name="visibility"]:checked').value;
+      const password=document.getElementById('newPassword')?.value.trim()||'';
+      if(visibility==='private'&&!password){toast('비공개 모임 비밀번호를 입력해주세요.');return;}
+      const category=document.getElementById('category').value, id=`m${Date.now()}`, tables=structuredClone(draftLayout);
+      const newMeetup={
+        id,emoji:category.split(' ')[0],category,title,date:document.getElementById('newDate').value,
+        time:document.getElementById('newTime').value,hostName:CURRENT_USER,place:document.getElementById('newPlace').value.trim()||'현장 공지',
+        deadline:document.getElementById('newDeadline').value,description:document.getElementById('newDescription').value.trim(),
+        notice:document.getElementById('newNotice').value.trim()||'별도 공지사항이 없습니다.',
+        feeAmount:Number(document.getElementById('newFee').value)||0,bank:document.getElementById('newBank').value,
+        account:document.getElementById('newAccount').value.trim(),visibility,password,
+        capacity:Math.max(Number(document.getElementById('newCapacity').value)||1,1),
+        attendees:[attendee(`${id}-host`,CURRENT_USER)],tables,changeLog:[{time:timestamp(),text:'모임이 등록되었습니다.'}]
+      };
+      meetups.unshift(newMeetup);closeModal();setView('timeline');toast('새 모임이 등록되었습니다.');
+    }
+    function timestamp() { return new Date().toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}); }
+
+    function details(id) {
+      const meetup=meetups.find(item=>item.id===id);
+      if(!meetup)return;
+      if(meetup.visibility==='private'&&!meetup.unlocked) {
+        showModal('비공개 모임',`<div class="notice">🔒 입장 비밀번호를 입력해야 상세 내용을 확인할 수 있습니다. (샘플: 1234)</div><div class="form-row"><label>비밀번호</label><input id="unlockPassword" type="password" placeholder="비밀번호 입력"></div><button class="action dark" onclick="unlockMeetup('${id}')">입장하기</button>`);
+        return;
+      }
+      renderDetails(meetup);
+    }
+    function unlockMeetup(id) {
+      const meetup=meetups.find(item=>item.id===id),input=document.getElementById('unlockPassword');
+      if(meetup&&input?.value===meetup.password){meetup.unlocked=true;renderDetails(meetup);}
+      else toast('비밀번호가 일치하지 않습니다.');
+    }
+    function renderDetails(m) {
+      if(m.online){renderOnline(m);return;}
+      save();
+      const isHost=canManage(m),me=m.attendees.find(a=>a.type==='member'&&a.name===CURRENT_USER),fee=Number(m.feeAmount)||0;
+      const reason=closedReason(m);
+      const cta=me?(m.hostName===CURRENT_USER?'<button class="action dark" disabled>✓ 내가 여는 모임</button>':`<button class="action dark" aria-pressed="true" onclick="leaveMeetup('${m.id}','${me.id}')">✓ 참석 중</button>`):`<button class="action" ${reason?'disabled':''} onclick="joinMeetup('${m.id}')">${reason||'참석하기'}</button>`;
+      const fact=(k,v,c='')=>`<div class="${c}">${k}<b>${v}</b></div>`;
+      const rows=[...m.attendees].sort((a,b)=>(b===me)-(a===me)).map(p=>{
+        const mine=p===me,guest=p.type==='guest';
+        const btns=(fee&&(mine||isHost||(guest&&p.guestOf===me?.id))?`<button class="${p.feePaid?'on':''}" onclick="toggleFeePaid('${m.id}','${p.id}')">${p.feePaid?'✓ 회비':'회비 미납'}</button>`:'')
+          +(isHost?`<button class="${p.checkedIn?'on':''}" onclick="toggleCheckIn('${m.id}','${p.id}')">${p.checkedIn?'✓ 출석':'출석'}</button>`:'')
+          +(guest&&(isHost||p.guestOf===me?.id)?`<button aria-label="게스트 빼기" onclick="leaveMeetup('${m.id}','${p.id}')">✕</button>`:'');
+        return `<div class="att-card ${mine?'me':guest?'guest':''}"><span class="att-name" ${guest?'':`role="button" data-n="${escapeHtml(p.name)}" onclick="openProfile(this.dataset.n,'${m.id}')"`}>${escapeHtml(p.name)}${mine?' (나)':guest?' (게스트)':p.name===m.hostName?' 👑':''}</span><span class="att-btns">${btns}</span></div>`;
+      }).join('');
+      const options=m.attendees.filter(a=>a.type==='member'&&(isHost||a===me)).map(a=>`<option value="${a.id}">${escapeHtml(a.name)} 동반</option>`).join('');
+      showModal(m.title,`<div class="bar">${cta}<button class="small-action" onclick="shareMeetupKakao('${m.id}')">공유</button>${isHost?`<button class="small-action" onclick="editMeetup('${m.id}')">수정</button><button class="small-action" onclick="deleteMeetup('${m.id}')">🗑️ 삭제</button>`:''}</div>
+        <div class="facts">${fact('날짜',dateLabel(m.date))}${fact('시간',escapeHtml(m.time))}${fact('인원',`${m.attendees.length}/${m.capacity}명`)}${fact('회비',money(fee))}${fact('신청 마감',m.deadline?escapeHtml(m.deadline.slice(5).replace('-','.').replace('T',' ')):'없음')}${fact('주최',escapeHtml(m.hostName||'-'))}${fact('장소',escapeHtml(m.place),'full')}${fee&&m.account?`<div class="full"><b>💳 ${escapeHtml(m.bank)} ${escapeHtml(m.account)}</b><button class="small-action" aria-label="계좌 복사" data-v="${escapeHtml(m.account)}" onclick="copyAccount(this.dataset.v)">📋 복사</button></div>`:''}</div>
+        <p>${escapeHtml(m.description||'')}</p>${m.notice?`<div class="notice">📢 ${escapeHtml(m.notice)}</div>`:''}
+        <section class="section"><h4>참석자${fee?` · 회비 ${m.attendees.filter(a=>a.feePaid).length}/${m.attendees.length}명 제출`:''}</h4><div class="board-attendees">${rows}</div>
+        ${options?`<div class="guest-form" style="margin-top:8px"><input id="guestName" placeholder="게스트 이름" aria-label="게스트 이름"><select id="guestOf" aria-label="동반 참석자">${options}</select><button onclick="addGuest('${m.id}')">추가</button></div>`:''}</section>
+        <section class="section"><div class="head"><h4>자리 배치</h4>${isHost?`<button class="small-action" onclick="openLayoutEditor('${m.id}')">배치 편집</button>`:''}</div>${renderBoardPreview(m)}</section>
+        <details class="section"><summary>변경 내역 ${m.changeLog.length}건</summary>${m.changeLog.map(l=>`<div class="change-item">${escapeHtml(l.time)} · ${escapeHtml(l.text)}</div>`).join('')}</details>`,true);
+    }
+    function copyAccount(text,label='계좌번호') {
+      const fail=()=>prompt('아래 내용을 길게 눌러 복사하세요',text);
+      if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast(`${label} 복사 완료`),fail);else fail();
+    }
+    function renderBoardPreview(m) {
+      const tables=m.tables||[];
+      const items=tables.map(table=>{
+        const type=TABLE_TYPES[table.type]||TABLE_TYPES.four;
+        const w=Math.max(26,Math.round((type.width||68)*0.56));
+        const h=Math.max(20,Math.round((type.height||54)*0.56));
+        const chairs=(table.chairs||[]).map((chair,idx)=>{
+          const angle=(-90+idx*360/Math.max(1,table.chairs.length))*Math.PI/180;
+          const distX=w/2+10,distY=h/2+10;
+          const cx=table.x+(Math.cos(angle)*distX/220)*100;
+          const cy=table.y+(Math.sin(angle)*distY/220)*100;
+          const person=m.attendees.find(a=>a.id===chair.attendeeId);
+          return `<span class="pv-chair ${person?'assigned':''} ${chair.overbooked?'overbooked':''}" style="left:${Math.max(6,Math.min(94,cx))}%;top:${Math.max(6,Math.min(94,cy))}%">${person?escapeHtml(person.name.slice(0,2)):idx+1}</span>`;
+        }).join('');
+        return `${chairs}<div class="pv-table ${type.shape}" style="left:${table.x}%;top:${table.y}%;width:${w}px;height:${h}px;--r:${table.rotation||0}deg">${escapeHtml(table.label)}</div>`;
+      }).join('');
+      return `<div class="board-preview">${items||'<div class="empty">배치된 테이블 없음</div>'}</div>`;
+    }
+    function leaveMeetup(id,attendeeId) {
+      const m=meetups.find(x=>x.id===id),t=m?.attendees.find(a=>a.id===attendeeId);if(!t)return;
+      const ids=new Set([attendeeId,...m.attendees.filter(a=>a.guestOf===attendeeId).map(a=>a.id)]);
+      const warn=[ids.size>1&&t.type==='member'?'동반 게스트도 함께 빠져요.':'',t.type==='member'&&closedReason({...m,attendees:m.attendees.filter(a=>!ids.has(a.id))})?'신청이 마감되어 다시 참석할 수 없어요.':''].join(' ').trim();
+      if(warn&&!confirm(`${warn} 계속할까요?`))return;
+      m.attendees=m.attendees.filter(a=>!ids.has(a.id));
+      m.tables.forEach(tb=>tb.chairs.forEach(c=>{if(ids.has(c.attendeeId))c.attendeeId=null;}));
+      m.changeLog.unshift({time:timestamp(),text:`${t.name}님 자리가 비었어요 (현재 ${m.attendees.length}/${m.capacity}명)`});
+      renderDetails(m);render();toast(t.type==='guest'?'게스트를 뺐어요.':'자리를 비웠어요. 다시 누르면 참석할 수 있어요.');
+    }
+    function isJoined(m) { return m.attendees.some(a=>a.type==='member'&&a.name===CURRENT_USER); }
+    function closedReason(m) {
+      if(m.deadline&&new Date(m.deadline)<new Date())return '신청 마감';
+      return m.attendees.length>=m.capacity?'정원 마감':'';
+    }
+    function joinMeetup(id) {
+      const m=meetups.find(x=>x.id===id);if(!m||isJoined(m))return;
+      const reason=closedReason(m);if(reason){toast(reason);return;}
+      m.attendees.push(attendee(`${id}-a-${Date.now()}`,CURRENT_USER));
+      m.changeLog.unshift({time:timestamp(),text:`${CURRENT_USER}님이 참석합니다.`});
+      renderDetails(m);render();toast('참석 신청 완료!');
+    }
+    function updateMeetup(id,text='자리 배치가 변경되었습니다.') { const m=meetups.find(item=>item.id===id);if(m)m.changeLog.unshift({time:timestamp(),text}); }
+    function toggleCheckIn(id,attendeeId) {
+      const m=meetups.find(item=>item.id===id),a=m?.attendees.find(person=>person.id===attendeeId);
+      if(!a)return;a.checkedIn=!a.checkedIn;renderDetails(m);
+    }
+    function toggleFeePaid(id,attendeeId) {
+      const m=meetups.find(item=>item.id===id),a=m?.attendees.find(person=>person.id===attendeeId);
+      if(!a)return;a.feePaid=!a.feePaid;renderDetails(m);
+    }
+    function addGuest(id) {
+      const m=meetups.find(item=>item.id===id),name=document.getElementById('guestName')?.value.trim(),guestOf=document.getElementById('guestOf')?.value;
+      if(!m||!name){toast('게스트 이름을 입력해주세요.');return;}
+      if(m.attendees.length>=m.capacity){toast('정원이 가득 찼습니다. 먼저 정원을 늘려주세요.');return;}
+      const guest=attendee(`${id}-guest-${Date.now()}-${m.attendees.length}`,name,'guest',guestOf);
+      m.attendees.push(guest);
+      renderDetails(m);toast('게스트를 명단에 추가했습니다.');
+    }
+    function removeGuest(id,attendeeId) {
+      const m=meetups.find(item=>item.id===id);if(!m)return;
+      m.attendees=m.attendees.filter(a=>a.id!==attendeeId);
+      m.tables.forEach(table=>table.chairs.forEach(chair=>{if(chair.attendeeId===attendeeId)chair.attendeeId=null;}));
+      renderDetails(m);
+    }
+    function activeLayout() {
+      return layoutEditor.scope==='draft'?draftLayout:meetups.find(m=>m.id===layoutEditor.meetupId)?.tables||[];
+    }
+    function activeLayoutAttendees() {
+      return layoutEditor.scope==='draft'?[]:meetups.find(m=>m.id===layoutEditor.meetupId)?.attendees||[];
+    }
+    function openLayoutEditor(scope) {
+      const isDraft=scope==='draft',meetup=isDraft?null:meetups.find(m=>m.id===scope);
+      if(!isDraft&&!meetup)return;
+      layoutEditor={scope:isDraft?'draft':'meetup',meetupId:meetup?.id||null,selectedTableId:(isDraft?draftLayout:meetup.tables)[0]?.id||null,selectedChairId:null,drag:null,holdTimer:null,longPressed:false,radialMenu:null,menuX:50,menuY:50,swapTableId:null,nameEditorOpen:false,menuEditorOpen:false,rotationEditorOpen:false,changed:false};
+      document.getElementById('seatEditorOverlay').classList.remove('hidden');
+      renderLayoutEditor();
+    }
+    function closeSeatEditor() {
+      if(layoutEditor.holdTimer)clearTimeout(layoutEditor.holdTimer);
+      const meetup=layoutEditor.scope==='meetup'?meetups.find(m=>m.id===layoutEditor.meetupId):null;
+      if(meetup&&layoutEditor.changed)updateMeetup(meetup.id,'테이블과 좌석 배치가 변경되었습니다.');
+      document.getElementById('seatEditorOverlay').classList.add('hidden');
+      if(layoutEditor.scope==='draft')renderDraftSeatEditor();
+      else if(meetup)renderDetails(meetup);
+      layoutEditor.drag=null;
+    }
+    function renderLayoutEditor() {
+      const layout=activeLayout(),attendees=activeLayoutAttendees();
+      const meetup=layoutEditor.scope==='meetup'?meetups.find(m=>m.id===layoutEditor.meetupId):null;
+      document.getElementById('layoutTitle').textContent=layoutEditor.scope==='draft'?'새 모임 자리 배치':meetup?.title||'자리 배치 도면';
+      const chairCount=layout.reduce((sum,table)=>sum+table.chairs.length,0);
+      document.getElementById('layoutSubtitle').textContent=`테이블 ${layout.length}개 · 의자 ${chairCount}개 · 터치로 의자 추가`;
+      document.getElementById('layoutToolbar').innerHTML=Object.entries(TABLE_TYPES).map(([key,type])=>`<button onclick="addLayoutTable('${key}')"><span>${type.icon}</span>+ ${type.name}</button>`).join('');
+      const board=document.getElementById('layoutBoard');
+      const boardRect=board.getBoundingClientRect();
+      board.innerHTML=layout.map(table=>{
+        const type=TABLE_TYPES[table.type];
+        const chairs=table.chairs.map((chair,index)=>{
+          const x=chairPosition(table,index,boardRect).x;
+          const y=chairPosition(table,index,boardRect).y;
+          const person=attendees.find(a=>a.id===chair.attendeeId);
+          return `<button class="floor-chair ${person?'assigned':''} ${chair.overbooked?'overbooked':''} ${layoutEditor.selectedChairId===chair.id?'selected':''}" data-table-id="${table.id}" data-chair-index="${index}" style="left:${x}%;top:${y}%" onclick="event.stopPropagation();selectLayoutChair('${table.id}','${chair.id}')" aria-label="${chair.overbooked?'오버부킹 ':''}${person?escapeHtml(person.name):`의자 ${index+1}`}">${person?escapeHtml(person.name.slice(0,2)):index+1}</button>`;
+        }).join('');
+        const barWidth=table.type==='bar'?barTableWidth(table):null;
+        const barStyle=barWidth?`;--bar-width:${barWidth}px`:'';
+        return `${chairs}<button id="layout-table-${table.id}" class="floor-table ${type.shape} ${layoutEditor.selectedTableId===table.id?'selected':''}" style="left:${table.x}%;top:${table.y}%;--table-rotation:${table.rotation||0}deg${barStyle}" onpointerdown="startLayoutPointer(event,'${table.id}')" aria-label="${escapeHtml(table.label)}, ${type.name}, ${table.chairs.length}개 의자"><div class="floor-table-inner"><span>${type.icon}</span><b>${escapeHtml(table.label)}</b><small>${table.chairs.length}/${type.capacity}${table.chairs.some(c=>c.overbooked)?'+ 오버':''} 의자</small></div></button>`;
+      }).join('');
+      if(layoutEditor.radialMenu)board.insertAdjacentHTML('beforeend',renderRadialMenu());
+      if(layoutEditor.nameEditorOpen)board.insertAdjacentHTML('beforeend',`<div class="table-name-popover"><input id="tableNameInput" maxlength="20" value="${escapeHtml(layout.find(t=>t.id===layoutEditor.selectedTableId)?.label||'')}" placeholder="테이블 이름"><button onclick="saveTableName()">저장</button><button onclick="cancelTableName()">취소</button></div>`);
+      if(layoutEditor.menuEditorOpen){
+        const table=layout.find(t=>t.id===layoutEditor.selectedTableId);
+        const menu=(table?.menu||[])[0]||{};
+        board.insertAdjacentHTML('beforeend',`<div class="table-menu-popover"><strong>🍽️ 테이블 음식 메뉴</strong><input id="tableMenuName" maxlength="40" value="${escapeHtml(menu.name||'')}" placeholder="예: 치킨 세트"><input id="tableMenuNote" maxlength="50" value="${escapeHtml(menu.note||'')}" placeholder="예: 콜라 2개 / 알레르기 메모"><div class="menu-actions"><button onclick="saveTableMenu()">메뉴 저장</button><button class="secondary" onclick="cancelTableMenu()">취소</button></div></div>`);
+      }
+      if(layoutEditor.rotationEditorOpen){
+        const table=layout.find(t=>t.id===layoutEditor.selectedTableId);
+        board.insertAdjacentHTML('beforeend',`<div class="table-rotation-popover"><input id="tableRotationRange" type="range" min="-180" max="180" step="1" value="${table?.rotation||0}" oninput="previewTableRotation(this.value)"><output id="tableRotationOutput">${table?.rotation||0}°</output><button onclick="closeTableRotation()">회전 적용</button></div>`);
+      }
+      document.getElementById('seatAttendeePanel').innerHTML=renderSeatAttendeePanel(layout,attendees);
+      const selectedTable=layout.find(t=>t.id===layoutEditor.selectedTableId);
+      const status=layoutEditor.swapTableId?'다른 테이블을 탭하면 두 테이블의 위치를 바꿉니다.':layoutEditor.selectedChairId?'오른쪽 명단에서 이 의자에 앉힐 참석자를 선택하세요.':selectedTable?'테이블을 한 번 탭하면 의자가 추가되고, 꾹 누르면 메뉴가 열립니다.':'상단에서 테이블을 선택해 배치하세요.';
+      document.getElementById('layoutStatus').textContent=status;
+    }
+    function renderSeatAttendeePanel(layout,attendees) {
+      const chair=layout.flatMap(table=>table.chairs.map(item=>({...item,tableId:table.id,tableLabel:table.label}))).find(item=>item.id===layoutEditor.selectedChairId);
+      const selectedTable=layout.find(table=>table.id===layoutEditor.selectedTableId);
+      const menu=selectedTable?.menu?.[0];
+      const menuSummary=menu?`<div class="table-menu-summary"><b>🍽️ ${escapeHtml(menu.name)}</b><br>${escapeHtml(menu.note||'메모 없음')}</div>`:'<div class="table-menu-summary">🍽️ 등록된 음식 메뉴 없음</div>';
+      if(!chair)return `<div class="attendee-list"><h4>참석자 명단</h4><p class="muted">의자를 선택하면 참석자 목록이 여기에 표시됩니다.</p>${layoutEditor.scope==='draft'?'<p class="muted">모임 등록 후 참석자를 의자에 배정할 수 있습니다.</p>':''}</div>${menuSummary}`;
+      const assigned=attendees.find(a=>a.id===chair.attendeeId);
+      if(!attendees.length)return `<div class="attendee-list"><h4>참석자 명단</h4><p class="muted">${escapeHtml(chair.tableLabel)} 의자 ${layout.flatMap(t=>t.chairs).findIndex(c=>c.id===chair.id)+1}</p><p class="muted">모임 등록 후 참석자를 배정할 수 있습니다.</p><button class="attendee-option" onclick="removeLayoutChair('${chair.tableId}','${chair.id}')">선택 의자 삭제</button></div>${menuSummary}`;
+      return `<div class="attendee-list"><h4>참석자 명단</h4><p class="muted">${escapeHtml(chair.tableLabel)}<br>${assigned?`현재: ${escapeHtml(assigned.name)}`:'배정할 참석자를 선택'}</p><button class="attendee-option ${!chair.attendeeId?'assigned':''}" onclick="assignLayoutAttendee(null)">비우기</button>${attendees.map(person=>`<button class="attendee-option ${chair.attendeeId===person.id?'assigned':''}" onclick="assignLayoutAttendee('${person.id}')">${person.type==='guest'?'👤':'●'} ${escapeHtml(person.name)}${person.type==='guest'?' (게스트)':''}</button>`).join('')}<button class="attendee-option" onclick="removeLayoutChair('${chair.tableId}','${chair.id}')">선택 의자 삭제</button></div>${menuSummary}`;
+    }
+    function renderRadialMenu() {
+      const typeMenu=layoutEditor.radialMenu==='types';
+      const entries=typeMenu?Object.entries(TABLE_TYPES).map(([key,type])=>({action:`change:${key}`,icon:type.icon,label:type.name})): [
+        {action:'types',icon:'▦',label:'테이블 변경'},
+        {action:'name',icon:'✎',label:'이름 추가하기'},
+        {action:'rotate',icon:'↻',label:'테이블 회전'},
+        {action:'overbook',icon:'＋',label:'오버부킹 추가'},
+        {action:'menu',icon:'🍽',label:'음식 메뉴'},
+        {action:'reset',icon:'⟲',label:'초기화하기'},
+        {action:'swap',icon:'⇄',label:'위치 바꾸기'},
+        {action:'delete',icon:'⌫',label:'테이블 삭제'}
+      ];
+      const buttons=entries.map((entry,index)=>{
+        const angle=(-90+index*360/entries.length)*Math.PI/180;
+        const radius=typeMenu?58:68;
+        const left=94+Math.cos(angle)*radius,top=94+Math.sin(angle)*radius;
+        return `<button class="radial-item" style="left:${left}px;top:${top}px" onclick="radialAction('${entry.action}')"><span>${entry.icon}</span>${entry.label}</button>`;
+      }).join('');
+      return `<div class="layout-radial" style="left:${layoutEditor.menuX}%;top:${layoutEditor.menuY}%">${buttons}<button class="radial-center" onclick="closeRadialMenu()">${typeMenu?'‹':'×'}</button></div>`;
+    }
+    function startLayoutPointer(event,tableId) {
+      if(event.pointerType==='mouse'&&event.button!==0)return;
+      event.preventDefault();
+      const table=activeLayout().find(t=>t.id===tableId),board=document.getElementById('layoutBoard');
+      if(!table||!board)return;
+      layoutEditor.longPressed=false;
+      layoutEditor.drag={tableId,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,startLeft:table.x,startTop:table.y,moved:false};
+      board.setPointerCapture(event.pointerId);
+      if(layoutEditor.holdTimer)clearTimeout(layoutEditor.holdTimer);
+      layoutEditor.holdTimer=setTimeout(()=>{
+        if(layoutEditor.drag&&!layoutEditor.drag.moved){
+          layoutEditor.longPressed=true;
+          openRadialMenu(tableId,event.clientX,event.clientY);
+        }
+      },600);
+    }
+    function moveLayoutPointer(event) {
+      const drag=layoutEditor.drag;
+      if(!drag)return;
+      const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
+      if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;if(layoutEditor.holdTimer)clearTimeout(layoutEditor.holdTimer);}
+      if(!drag.moved)return;
+      const board=document.getElementById('layoutBoard'),rect=board.getBoundingClientRect(),table=activeLayout().find(t=>t.id===drag.tableId);
+      if(!table)return;
+      const effectiveWidth=table.type==='bar'?barTableWidth(table):TABLE_TYPES[table.type].width;
+      const halfWidth=effectiveWidth/2;
+      const rawX=Math.max((halfWidth+6)/rect.width*100,Math.min(100-(halfWidth+6)/rect.width*100,drag.startLeft+dx/rect.width*100));
+      const rawY=Math.max((TABLE_TYPES[table.type].height/2+6)/rect.height*100,Math.min(100-(TABLE_TYPES[table.type].height/2+6)/rect.height*100,drag.startTop+dy/rect.height*100));
+      applySmartTablePosition(table,rawX,rawY,rect);
+      positionTableNodes(table);
+    }
+    function applySmartTablePosition(table,xPercent,yPercent,rect) {
+      const type=TABLE_TYPES[table.type];
+      const effectiveWidth=table.type==='bar'?barTableWidth(table):type.width;
+      let xPx=xPercent/100*rect.width,yPx=yPercent/100*rect.height;
+      xPx=Math.round(xPx/4)*4;
+      yPx=Math.round(yPx/4)*4;
+      const snap=9;
+      for(const other of activeLayout()){
+        if(other.id===table.id)continue;
+        const otherType=TABLE_TYPES[other.type];
+        const otherEffectiveWidth=other.type==='bar'?barTableWidth(other):otherType.width;
+        const otherXPx=other.x/100*rect.width,otherYPx=other.y/100*rect.height;
+        const xLines=[otherXPx,otherXPx-otherEffectiveWidth/2,otherXPx+otherEffectiveWidth/2];
+        for(const line of xLines){
+          for(const point of [xPx,xPx-effectiveWidth/2,xPx+effectiveWidth/2]){
+            if(Math.abs(point-line)<snap){xPx+=line-point;break;}
+          }
+        }
+        const yLines=[otherYPx,otherYPx-otherType.height/2,otherYPx+otherType.height/2];
+        for(const line of yLines){
+          for(const point of [yPx,yPx-type.height/2,yPx+type.height/2]){
+            if(Math.abs(point-line)<snap){yPx+=line-point;break;}
+          }
+        }
+        const dx=Math.abs(xPx-otherXPx),dy=Math.abs(yPx-otherYPx);
+        const overlapX=(effectiveWidth+otherEffectiveWidth)/2+12-dx;
+        const overlapY=(type.height+otherType.height)/2+12-dy;
+        if(overlapX>0&&overlapY>0){
+          if(overlapX<overlapY)xPx+=xPx<otherXPx?-overlapX:overlapX;
+          else yPx+=yPx<otherYPx?-overlapY:overlapY;
+        }
+      }
+      table.x=Math.max(effectiveWidth/2/rect.width*100+2,Math.min(100-effectiveWidth/2/rect.width*100-2,xPx/rect.width*100));
+      table.y=Math.max(type.height/2/rect.height*100+2,Math.min(100-type.height/2/rect.height*100-2,yPx/rect.height*100));
+      table.x=Math.round(table.x);
+      table.y=Math.round(table.y);
+    }
+    function positionTableNodes(table) {
+      const tableNode=document.getElementById(`layout-table-${table.id}`);
+      if(tableNode){
+        tableNode.style.left=`${table.x}%`;tableNode.style.top=`${table.y}%`;
+        if(table.type==='bar')tableNode.style.setProperty('--bar-width',`${barTableWidth(table)}px`);
+        tableNode.style.setProperty('--table-rotation',`${table.rotation||0}deg`);
+      }
+      const rect=document.getElementById('layoutBoard').getBoundingClientRect();
+      table.chairs.forEach((chair,index)=>{
+        const node=document.querySelector(`[data-table-id="${table.id}"][data-chair-index="${index}"]`);
+        if(!node)return;
+        const position=chairPosition(table,index,rect);
+        node.style.left=`${position.x}%`;
+        node.style.top=`${position.y}%`;
+      });
+    }
+    function barTableWidth(table) {
+      if(table.type!=='bar')return TABLE_TYPES[table.type].width;
+      const normalCount=table.chairs.filter(chair=>!chair.overbooked).length;
+      return Math.min(220,94+Math.max(0,normalCount-2)*28);
+    }
+    function chairPosition(table,index,rect) {
+      const type=TABLE_TYPES[table.type];
+      let baseX=0,baseY=0;
+      if(table.type==='four'||table.type==='six'){
+        if(table.chairs[index]?.overbooked){
+          const overIndex=table.chairs.slice(0,index).filter(chair=>chair.overbooked).length;
+          if(type.width>=type.height){
+            baseX=(overIndex%2===0?-1:1)*(type.width/2+34);
+            baseY=(overIndex-(table.chairs.filter(chair=>chair.overbooked).length-1)/2)*22;
+          }else{
+            baseX=(overIndex-(table.chairs.filter(chair=>chair.overbooked).length-1)/2)*22;
+            baseY=(overIndex%2===0?-1:1)*(type.height/2+34);
+          }
+        }else if(type.width>=type.height){
+          const normal=table.chairs.filter(chair=>!chair.overbooked);
+          const perSide=table.type==='six'?3:2;
+          const normalIndex=normal.indexOf(table.chairs[index]);
+          const side=normalIndex<perSide?-1:1;
+          const rowIndex=normalIndex<perSide?normalIndex:normalIndex-perSide;
+          baseX=(rowIndex-(perSide-1)/2)*21;
+          baseY=side*(type.height/2+17);
+        }else{
+          const normal=table.chairs.filter(chair=>!chair.overbooked);
+          const perSide=table.type==='six'?3:2;
+          const normalIndex=normal.indexOf(table.chairs[index]);
+          const side=normalIndex<perSide?-1:1;
+          const colIndex=normalIndex<perSide?normalIndex:normalIndex-perSide;
+          baseX=(colIndex-(perSide-1)/2)*21;
+          baseY=side*(type.height/2+17);
+        }
+      }else if(table.type==='bar'){
+        const normalCount=table.chairs.filter(c=>!c.overbooked).length;
+        if(table.chairs[index]?.overbooked){
+          const overIndex=table.chairs.slice(0,index).filter(chair=>chair.overbooked).length;
+          baseX=(overIndex-(table.chairs.filter(chair=>chair.overbooked).length-1)/2)*22;
+          baseY=-(type.height/2+34);
+        }else{
+          const normalIndex=table.chairs.slice(0,index+1).filter(c=>!c.overbooked).length-1;
+          const width=barTableWidth(table);
+          const usable=Math.max(22,width-42);
+          baseX=(normalIndex-(normalCount-1)/2)*(usable/Math.max(1,normalCount));
+          baseY=-(type.height/2+17);
+        }
+      }else if(table.type==='two'){
+        baseX=index===0?-1:1;
+        baseX*=type.width/2+17;
+      }else{
+        const count=Math.max(1,table.chairs.length);
+        const angle=(-90+index*360/count)*Math.PI/180;
+        baseX=Math.cos(angle)*(type.width/2+17);
+        baseY=Math.sin(angle)*(type.height/2+17);
+        if(table.chairs[index]?.overbooked){
+          baseX*=1.45;baseY*=1.45;
+        }
+      }
+      const rotation=(table.rotation||0)*Math.PI/180;
+      const rotatedX=baseX*Math.cos(rotation)-baseY*Math.sin(rotation);
+      const rotatedY=baseX*Math.sin(rotation)+baseY*Math.cos(rotation);
+      const x=table.x+rotatedX/Math.max(1,rect.width)*100;
+      const y=table.y+rotatedY/Math.max(1,rect.height)*100;
+      return {x:Math.max(4,Math.min(96,x)),y:Math.max(4,Math.min(96,y))};
+    }
+    function endLayoutPointer() {
+      const drag=layoutEditor.drag;
+      if(!drag)return;
+      if(layoutEditor.holdTimer)clearTimeout(layoutEditor.holdTimer);
+      layoutEditor.holdTimer=null;
+      if(drag.moved)layoutEditor.changed=true;
+      else if(!layoutEditor.longPressed) {
+        if(layoutEditor.swapTableId&&layoutEditor.swapTableId!==drag.tableId)swapTablePositions(layoutEditor.swapTableId,drag.tableId);
+        else if(layoutEditor.swapTableId===drag.tableId)layoutEditor.swapTableId=null;
+        else addChairToTable(drag.tableId);
+      }
+      layoutEditor.drag=null;layoutEditor.longPressed=false;renderLayoutEditor();
+    }
+    function cancelLayoutPointer() {
+      if(layoutEditor.holdTimer)clearTimeout(layoutEditor.holdTimer);
+      layoutEditor.holdTimer=null;layoutEditor.drag=null;layoutEditor.longPressed=false;renderLayoutEditor();
+    }
+    function addChairToTable(tableId) {
+      const table=activeLayout().find(t=>t.id===tableId);
+      if(!table)return;
+      const normalCount=table.chairs.filter(chair=>!chair.overbooked).length;
+      if(normalCount>=TABLE_TYPES[table.type].capacity){toast(`${TABLE_TYPES[table.type].name}에는 의자를 ${TABLE_TYPES[table.type].capacity}개까지 놓을 수 있어요. 더 추가하려면 오버부킹을 사용하세요.`);return;}
+      const chair={id:`${table.id}-chair-${Date.now()}-${table.chairs.length}`,attendeeId:null,overbooked:false};
+      table.chairs.push(chair);layoutEditor.selectedTableId=table.id;layoutEditor.selectedChairId=chair.id;layoutEditor.changed=true;
+    }
+    function addOverbookingChair(table) {
+      if(!table)return;
+      if(table.chairs.length>=12){toast('오버부킹 의자는 테이블당 최대 12개까지 추가할 수 있습니다.');return;}
+      const chair={id:`${table.id}-over-${Date.now()}-${table.chairs.length}`,attendeeId:null,overbooked:true};
+      table.chairs.push(chair);
+      layoutEditor.selectedTableId=table.id;
+      layoutEditor.selectedChairId=chair.id;
+      layoutEditor.changed=true;
+      toast('오버부킹 의자 1개가 옆자리에 추가되었습니다.');
+    }
+    function selectLayoutChair(tableId,chairId) {
+      layoutEditor.selectedTableId=tableId;layoutEditor.selectedChairId=chairId;layoutEditor.radialMenu=null;renderLayoutEditor();
+    }
+    function removeLayoutChair(tableId,chairId) {
+      const table=activeLayout().find(item=>item.id===tableId);
+      if(!table)return;
+      const index=table.chairs.findIndex(chair=>chair.id===chairId);
+      if(index<0)return;
+      table.chairs.splice(index,1);
+      layoutEditor.selectedChairId=null;
+      layoutEditor.changed=true;
+      renderLayoutEditor();
+    }
+    function assignLayoutAttendee(attendeeId) {
+      const layout=activeLayout(),chair=layout.flatMap(table=>table.chairs).find(item=>item.id===layoutEditor.selectedChairId);
+      if(!chair)return;
+      layout.flatMap(table=>table.chairs).forEach(item=>{if(item.attendeeId===attendeeId&&attendeeId)item.attendeeId=null;});
+      chair.attendeeId=chair.attendeeId===attendeeId?null:attendeeId;
+      layoutEditor.changed=true;renderLayoutEditor();
+    }
+    function addLayoutTable(type) {
+      const layout=activeLayout();
+      if(layout.length>=24){toast('테이블은 최대 24개까지 배치할 수 있습니다.');return;}
+      const index=layout.length;
+      const table=createTable(`table-${Date.now()}-${index}`,type,22+(index%3)*28,28+Math.floor(index/3)%3*28,`${TABLE_TYPES[type].name} ${index+1}`);
+      layout.push(table);layoutEditor.selectedTableId=table.id;layoutEditor.selectedChairId=null;layoutEditor.changed=true;layoutEditor.radialMenu=null;renderLayoutEditor();
+    }
+    function openRadialMenu(tableId,clientX,clientY) {
+      const board=document.getElementById('layoutBoard'),rect=board.getBoundingClientRect();
+      layoutEditor.selectedTableId=tableId;layoutEditor.selectedChairId=null;layoutEditor.radialMenu='actions';
+      const xMargin=Math.min(50,84/rect.width*100),yMargin=Math.min(50,84/rect.height*100);
+      layoutEditor.menuX=Math.max(xMargin,Math.min(100-xMargin,(clientX-rect.left)/rect.width*100));
+      layoutEditor.menuY=Math.max(yMargin,Math.min(100-yMargin,(clientY-rect.top)/rect.height*100));
+      renderLayoutEditor();
+    }
+    function closeRadialMenu() { layoutEditor.radialMenu=null;renderLayoutEditor(); }
+    function radialAction(action) {
+      const layout=activeLayout(),table=layout.find(t=>t.id===layoutEditor.selectedTableId);
+      if(action==='types'){layoutEditor.radialMenu='types';renderLayoutEditor();return;}
+      if(action.startsWith('change:')){
+        if(table)changeTableType(table,action.split(':')[1]);
+        layoutEditor.radialMenu=null;renderLayoutEditor();return;
+      }
+      if(action==='name'){layoutEditor.radialMenu=null;layoutEditor.nameEditorOpen=true;renderLayoutEditor();document.getElementById('tableNameInput')?.focus();return;}
+      if(action==='rotate'&&table){layoutEditor.radialMenu=null;layoutEditor.rotationEditorOpen=true;renderLayoutEditor();return;}
+      if(action==='overbook'&&table){addOverbookingChair(table);}
+      if(action==='menu'){layoutEditor.radialMenu=null;layoutEditor.menuEditorOpen=true;renderLayoutEditor();document.getElementById('tableMenuName')?.focus();return;}
+      if(action==='reset'&&table){table.chairs.forEach(chair=>chair.attendeeId=null);table.chairs=[];layoutEditor.selectedChairId=null;layoutEditor.changed=true;toast('선택한 테이블을 초기화했습니다.');}
+      if(action==='swap'){layoutEditor.swapTableId=table?.id||null;toast('다른 테이블을 탭하면 위치가 바뀝니다.');}
+      if(action==='delete'&&table){
+        if(layout.length<=1)toast('최소 1개의 테이블은 남겨야 합니다.');
+        else{layout.splice(layout.indexOf(table),1);layoutEditor.selectedTableId=layout[0].id;layoutEditor.selectedChairId=null;layoutEditor.changed=true;}
+      }
+      layoutEditor.radialMenu=null;renderLayoutEditor();
+    }
+    function changeTableType(table,type) {
+      table.type=type;
+      const capacity=TABLE_TYPES[type].capacity;
+      if(table.chairs.length>capacity)table.chairs=table.chairs.slice(0,capacity);
+      layoutEditor.selectedChairId=null;layoutEditor.changed=true;
+    }
+    function saveTableName() {
+      const table=activeLayout().find(t=>t.id===layoutEditor.selectedTableId),name=document.getElementById('tableNameInput')?.value.trim();
+      if(!table||!name){toast('테이블 이름을 입력해주세요.');return;}
+      table.label=name;layoutEditor.nameEditorOpen=false;layoutEditor.changed=true;renderLayoutEditor();
+    }
+    function cancelTableName() { layoutEditor.nameEditorOpen=false;renderLayoutEditor(); }
+    function saveTableMenu() {
+      const table=activeLayout().find(t=>t.id===layoutEditor.selectedTableId);
+      const name=document.getElementById('tableMenuName')?.value.trim();
+      const note=document.getElementById('tableMenuNote')?.value.trim();
+      if(!table||!name){toast('음식 메뉴 이름을 입력해주세요.');return;}
+      table.menu=[{name,note}];
+      layoutEditor.menuEditorOpen=false;
+      layoutEditor.changed=true;
+      toast('테이블 음식 메뉴를 저장했습니다.');
+      renderLayoutEditor();
+    }
+    function cancelTableMenu() { layoutEditor.menuEditorOpen=false;renderLayoutEditor(); }
+    function previewTableRotation(value) {
+      const table=activeLayout().find(t=>t.id===layoutEditor.selectedTableId);
+      if(!table)return;
+      table.rotation=Number(value)||0;
+      layoutEditor.changed=true;
+      const output=document.getElementById('tableRotationOutput');
+      if(output)output.textContent=`${table.rotation}°`;
+      const tableNode=document.getElementById(`layout-table-${table.id}`);
+      if(tableNode)tableNode.style.setProperty('--table-rotation',`${table.rotation}deg`);
+      positionTableNodes(table);
+    }
+    function closeTableRotation() {
+      layoutEditor.rotationEditorOpen=false;
+      renderLayoutEditor();
+      toast('테이블 회전 각도를 적용했습니다.');
+    }
+    function swapTablePositions(firstId,secondId) {
+      const layout=activeLayout(),first=layout.find(t=>t.id===firstId),second=layout.find(t=>t.id===secondId);
+      if(first&&second){[first.x,second.x]=[second.x,first.x];[first.y,second.y]=[second.y,first.y];layoutEditor.changed=true;toast('테이블 위치를 서로 바꿨습니다.');}
+      layoutEditor.swapTableId=null;
+    }
+    function editMeetup(id) {
+      const m=meetups.find(item=>item.id===id);if(!m)return;editingMeetupId=id;
+      const otherMeetups=meetups.filter(item=>item.id!==id&&!item.online&&canManage(item));
+      const otherOptions=otherMeetups.map(o=>`<option value="${o.id}">${escapeHtml(o.title)} (${o.attendees.length}명)</option>`).join('');
+      showModal('모임 정보 수정',`
+        <div class="form-row"><label>카테고리</label><select id="editCategory">${CATEGORIES.map(c=>`<option ${c===m.category?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="form-row"><label>모임명</label><input id="editTitle" value="${escapeHtml(m.title)}"></div>
+        <div class="form-grid"><div class="form-row"><label>날짜</label><input id="editDate" type="date" value="${m.date}"></div><div class="form-row"><label>시작 시간</label><input id="editTime" type="time" value="${m.time}"></div></div>
+        <div class="form-row"><label>장소 / 상세 위치</label><input id="editPlace" value="${escapeHtml(m.place)}"></div>
+        <div class="form-row"><label>참석 신청 마감</label><input id="editDeadline" type="datetime-local" value="${m.deadline||''}"></div>
+        <div class="form-row"><label>정원 (명)</label><input id="editCapacity" type="number" min="1" max="40" value="${m.capacity}"></div>
+        <div class="form-row"><label>공개 설정</label><div class="radio-row"><label><input type="radio" name="editVisibility" value="public" ${m.visibility!=='private'?'checked':''} onchange="toggleEditPasswordField()">공개</label><label><input type="radio" name="editVisibility" value="private" ${m.visibility==='private'?'checked':''} onchange="toggleEditPasswordField()">비공개</label></div></div>
+        <div class="form-row ${m.visibility==='private'?'':'hidden'}" id="editPasswordField"><label>입장 비밀번호</label><input id="editPassword" type="password" value="${escapeHtml(m.password||'')}" placeholder="비밀번호 입력"></div>
+        <div class="form-row"><label>회비 (1인 기준, 무료는 0원)</label><input id="editFee" type="number" min="0" step="1000" value="${m.feeAmount||0}"></div>
+        <div class="form-grid"><div class="form-row"><label>은행</label><select id="editBank">${['','카카오뱅크','국민은행','신한은행','우리은행','하나은행','토스뱅크','농협은행'].map(b=>`<option value="${b}" ${b===m.bank?'selected':''}>${b||'선택 안 함'}</option>`).join('')}</select></div><div class="form-row"><label>입금 계좌</label><input id="editAccount" value="${escapeHtml(m.account||'')}" placeholder="계좌번호"></div></div>
+        <div class="form-row"><label>모임 내용</label><textarea id="editDescription">${escapeHtml(m.description||'')}</textarea></div>
+        <div class="form-row"><label>공지사항</label><textarea id="editNotice">${escapeHtml(m.notice||'')}</textarea></div>
+        <div class="handover-box form-row">
+          <label>🔁 다른 모임 참석자 인수 / 인계</label>
+          ${otherMeetups.length?`
+            <div class="form-grid">
+              <select id="handoverMode" onchange="renderHandoverList()">
+                <option value="import">인수받기 (다른 모임 → 현재)</option>
+                <option value="export">인계하기 (현재 → 다른 모임)</option>
+              </select>
+              <select id="handoverTarget" onchange="renderHandoverList()">${otherOptions}</select>
+            </div>
+            <div id="handoverMemberList" class="handover-list"></div>
+            <button type="button" class="small-action" onclick="executeHandover()">선택한 멤버 인수/인계 실행</button>
+          `:'<div class="muted">연계할 다른 모임이 없습니다.</div>'}
+        </div>
+        <button class="action" onclick="saveMeetupEdit()">변경 저장</button>`,true);
+      if(otherMeetups.length)renderHandoverList();
+    }
+    function toggleEditPasswordField() {
+      const isPrivate=document.querySelector('input[name="editVisibility"]:checked')?.value==='private';
+      document.getElementById('editPasswordField')?.classList.toggle('hidden',!isPrivate);
+    }
+    function renderHandoverList() {
+      const container=document.getElementById('handoverMemberList');
+      const mode=document.getElementById('handoverMode')?.value;
+      const targetId=document.getElementById('handoverTarget')?.value;
+      const current=meetups.find(item=>item.id===editingMeetupId);
+      const other=meetups.find(item=>item.id===targetId);
+      if(!container||!current||!other)return;
+      const source=mode==='import'?other:current;
+      container.innerHTML=source.attendees.length
+        ? source.attendees.map(p=>`<label><input type="checkbox" class="handover-chk" value="${p.id}" checked> ${escapeHtml(p.name)} <span class="muted">(${p.type==='guest'?'게스트':'참석자'})</span></label>`).join('')
+        : '<div class="muted">옮길 참석자가 없습니다.</div>';
+    }
+    function executeHandover() {
+      const mode=document.getElementById('handoverMode')?.value;
+      const targetId=document.getElementById('handoverTarget')?.value;
+      const current=meetups.find(item=>item.id===editingMeetupId);
+      const other=meetups.find(item=>item.id===targetId);
+      if(!current||!other)return;
+      if(!confirm('선택한 인원을 다른 모임으로 옮길까요?'))return;
+      const checkedIds=[...document.querySelectorAll('.handover-chk:checked')].map(el=>el.value);
+      if(!checkedIds.length){toast('인수/인계할 멤버를 1명 이상 선택해주세요.');return;}
+      const source=mode==='import'?other:current;
+      const dest=mode==='import'?current:other;
+      let movedCount=0;
+      checkedIds.forEach(pid=>{
+        const person=source.attendees.find(a=>a.id===pid);
+        if(!person)return;
+        if(!dest.attendees.some(a=>a.name===person.name)) {
+          dest.attendees.push(attendee(`${dest.id}-ho-${Date.now()}-${movedCount}`,person.name,person.type,null,false,person.feePaid));
+          movedCount++;
+          source.attendees=source.attendees.filter(a=>a.id!==pid);
+          source.tables.forEach(t=>t.chairs.forEach(c=>{if(c.attendeeId===pid)c.attendeeId=null;}));
+        }
+      });
+      if(movedCount>0) {
+        current.links=[...new Set([...(current.links||[]),other.id])];
+        if(dest.attendees.length>dest.capacity)dest.capacity=dest.attendees.length;
+        const msg=mode==='import'?`${other.title}에서 ${movedCount}명 인수`:`${other.title}로 ${movedCount}명 인계`;
+        current.changeLog.unshift({time:timestamp(),text:msg});
+        other.changeLog.unshift({time:timestamp(),text:mode==='import'?`${current.title}로 ${movedCount}명 인계`:`${current.title}에서 ${movedCount}명 인수`});
+        renderHandoverList();
+        render();
+        toast(`${movedCount}명을 ${mode==='import'?'인수':'인계'}했습니다.`);
+      } else {
+        toast('이미 같은 이름의 참석자가 대상 모임에 있습니다.');
+      }
+    }
+    function saveMeetupEdit() {
+      const m=meetups.find(item=>item.id===editingMeetupId);if(!m)return;
+      const changes=[];
+      const newCategory=document.getElementById('editCategory').value;
+      if(m.category!==newCategory){m.category=newCategory;m.emoji=newCategory.split(' ')[0];changes.push('카테고리');}
+      for(const [key,id,label] of [['title','editTitle','모임명'],['date','editDate','날짜'],['time','editTime','시간'],['place','editPlace','장소'],['deadline','editDeadline','마감일'],['description','editDescription','모임 내용'],['notice','editNotice','공지사항'],['bank','editBank','은행'],['account','editAccount','계좌']]) {
+        const value=document.getElementById(id).value.trim();
+        if((m[key]||'')!==value){m[key]=value;changes.push(label);}
+      }
+      const newCap=Math.max(1,Math.min(40,Number(document.getElementById('editCapacity').value)||m.capacity),m.attendees.length);
+      if(m.capacity!==newCap){m.capacity=newCap;changes.push('정원');}
+      const newFee=Math.max(0,Number(document.getElementById('editFee').value)||0);
+      if((m.feeAmount||0)!==newFee){m.feeAmount=newFee;changes.push('회비');}
+      const newVis=document.querySelector('input[name="editVisibility"]:checked')?.value||'public';
+      const newPw=document.getElementById('editPassword')?.value.trim()||'';
+      if(m.visibility!==newVis||m.password!==newPw){m.visibility=newVis;m.password=newPw;changes.push('공개 설정');}
+      if(changes.length)m.changeLog.unshift({time:timestamp(),text:`${changes.join(', ')} 변경`});
+      closeModal();renderDetails(m);render();toast(changes.length?'모임 정보가 변경되었습니다.':'변경 사항이 없습니다.');
+    }
+
+    addEventListener('popstate',()=>stage?closeStage():document.getElementById('modal').classList.add('hidden'));
+    const TAXONOMY={'게임':{'리그오브레전드':['소환사의 협곡','칼바람 나락','TFT']},'디스코드':{}};
+    const FORMATS={single:'싱글 토너먼트(부전승)',double:'더블 엘리미네이션',league:'리그전(풀리그)',swiss:'스위스',points:'포인트제(TFT)'};
+    const $=id=>document.getElementById(id);
+    function openCreate() { if(!user){setView('mypage');toast('먼저 로그인해 주세요.');return;} openPick(); }
+    function openPick() { showModal('새 모임','<div class="pick"><button onclick="openOffline()">📍<small>오프라인</small></button><button onclick="openOnline()">🎮<small>온라인</small></button></div>'); }
+    function fillPath(level,value=[]) {
+      const opts=(id,list,v)=>{const el=$(id);el.innerHTML=list.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');el.hidden=!list.length;};
+      if(level<2)opts('path2',Object.keys(TAXONOMY[$('path1').value]),value[1]);
+      if(level<3)opts('path3',TAXONOMY[$('path1').value][$('path2').value]||[],value[2]);
+      if(!editingMeetupId){const tft=$('path3').value==='TFT';$('teamN').value=tft?8:2;$('teamSize').value=tft?1:5;$('newCapacity').value=tft?8:10;}
+    }
+    const range=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>`<option ${i+a===v?'selected':''}>${i+a}</option>`).join('');
+    function openOnline(id) {
+      const m=meetups.find(x=>x.id===id)||{};editingMeetupId=id||null;
+      const f=(label,html)=>`<div class="form-row"><label>${label}</label>${html}</div>`;
+      const input=(i,type,v)=>`<input id="${i}" type="${type}" value="${escapeHtml(v??'')}">`;
+      showModal(id?'온라인 모임 수정':'온라인 모임',
+        f('계열',`<div class="form-grid three"><select id="path1" aria-label="1계열" onchange="fillPath(1)">${Object.keys(TAXONOMY).map(x=>`<option ${x===m.path?.[0]?'selected':''}>${x}</option>`).join('')}</select><select id="path2" aria-label="2계열" onchange="fillPath(2)"></select><select id="path3" aria-label="3계열" onchange="fillPath(3)"></select></div>`)
+        +f('모임명',input('newTitle','text',m.title))
+        +`<div class="form-grid">${f('날짜',input('newDate','date',m.date||'2026-12-26'))}${f('시작 시간',input('newTime','time',m.time||'21:00'))}</div>`
+        +f('참석 신청 마감',input('newDeadline','datetime-local',m.deadline||'2026-12-26T20:00'))
+        +`<div class="form-grid three">${f('정원 (명)',`<input id="newCapacity" type="number" min="1" max="160" value="${m.capacity||10}">`)}${f('팀 수',`<select id="teamN">${range(2,16,m.teams?.n||2)}</select>`)}${f('팀 인원',`<select id="teamSize">${range(1,10,m.teams?.size||5)}</select>`)}</div>`
+        +f('접속 링크',input('newLink','url',m.link))
+        +f('비밀번호',`<input id="newPassword" placeholder="비우면 공개" value="${escapeHtml(m.password||'')}">`)
+        +f('모임 내용',`<textarea id="newDescription">${escapeHtml(m.description||'')}</textarea>`)
+        +`<button class="action" onclick="saveOnline()">${id?'변경 저장':'모임 등록하기'}</button>`,true);
+      if(m.path?.[0])$('path1').value=m.path[0];
+      fillPath(1,m.path);
+    }
+    function saveOnline() {
+      const v=i=>$(i).value.trim(),title=v('newTitle'),link=v('newLink');
+      if(!title||!v('newDate')||!v('newTime')){toast('모임명, 날짜, 시간을 입력해주세요.');return;}
+      if(link&&!/^https:\/\//i.test(link)){toast('링크는 https:// 로 시작해야 해요.');return;}
+      if(v('newDeadline')>`${v('newDate')}T${v('newTime')}`){toast('신청 마감은 모임 시작 전이어야 해요.');return;}
+      let m=meetups.find(x=>x.id===editingMeetupId);
+      if(!m){const id=`m${Date.now()}`;m={id,online:true,hostName:CURRENT_USER,attendees:[attendee(`${id}-host`,CURRENT_USER)],tables:[],changeLog:[{time:timestamp(),text:'모임이 등록되었습니다.'}],sido:'',gu:'',dong:'',feeAmount:0,notice:''};meetups.unshift(m);}
+      else m.changeLog.unshift({time:timestamp(),text:'모임 정보가 변경되었습니다.'});
+      const path=['path1','path2','path3'].map(v).filter(Boolean),n=+v('teamN'),size=+v('teamSize');
+      if(m.teams&&(m.teams.n!==n||m.teams.size!==size||String(m.path)!==String(path)))m.bracket=null;
+      Object.assign(m,{path,title,date:v('newDate'),time:v('newTime'),deadline:v('newDeadline'),link,password:v('newPassword'),visibility:v('newPassword')?'private':'public',description:v('newDescription'),
+        emoji:path[0]==='게임'?'🎮':'🎧',category:path.join(' › '),place:path[0]==='게임'?'온라인':'디스코드',capacity:Math.max(m.attendees.length,+v('newCapacity')||n*size)});
+      setTeams(m,n,size);closeModal();setView('online');renderOnline(m);
+    }
+    function setTeams(m,n,size) {
+      const old=m.teams?.slots||[];
+      m.teams={n,size,names:m.teams?.names||[],slots:Array.from({length:n},(_,t)=>Array.from({length:size},(_,i)=>old[t]?.[i]||''))};
+    }
+    const teamName=t=>`${String.fromCharCode(65+t)}팀`;
+    function resizeTeams(id) {
+      const m=meetups.find(x=>x.id===id);
+      if(m.bracket&&!confirm('대진표가 초기화됩니다. 계속할까요?')){renderOnline(m);return;}
+      m.bracket=null;setTeams(m,+$('dTeamN').value,+$('dTeamSize').value);renderOnline(m);
+    }
+    function assignTeam(id,t,i,value) {
+      const m=meetups.find(x=>x.id===id);
+      m.teams.slots.forEach(team=>team.forEach((v,k)=>{if(value&&v===value)team[k]='';}));
+      m.teams.slots[t][i]=value;renderOnline(m);
+    }
+    function shuffleTeams(id) {
+      sel=null;
+      const m=meetups.find(x=>x.id===id),ids=m.attendees.map(a=>a.id);
+      for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+      const {n,size,slots}=m.teams;slots.forEach(t=>t.fill(''));
+      ids.slice(0,n*size).forEach((p,k)=>slots[k%n][Math.floor(k/n)]=p);renderOnline(m);
+    }
+    function recommend(m) { const n=m.teams.n;return m.path[2]==='TFT'&&n<=8?'points':n===3?'league':'single'; }
+    function stats(b,n) {
+      const s=Array.from({length:n},(_,t)=>({t,w:0,l:0,bye:0,met:[]}));
+      b.rounds.flat().forEach(g=>{if(g.b===null){s[g.a].bye++;return;}s[g.a].met.push(g.b);s[g.b].met.push(g.a);if(g.w!==null){s[g.w].w++;s[g.w===g.a?g.b:g.a].l++;}});
+      return s;
+    }
+    const game=(a,b)=>({a,b,w:b===null?a:null});
+    function pairUp(list,noRematch) {
+      const pool=[...list],out=[];
+      if(pool.length%2){const x=[...pool].reverse().sort((p,q)=>p.bye-q.bye)[0];pool.splice(pool.indexOf(x),1);out.push(game(x.t,null));}
+      while(pool.length){const a=pool.shift();let j=noRematch?pool.findIndex(p=>!a.met.includes(p.t)):0;out.unshift(game(a.t,pool.splice(Math.max(j,0),1)[0].t));}
+      return out;
+    }
+    function nextRound(b,n) {
+      const s=stats(b,n);
+      if(b.format==='single'){
+        const w=b.rounds.at(-1).map(g=>g.w);
+        return w.length>1?Array.from({length:w.length/2},(_,i)=>game(w[i*2],w[i*2+1])):null;
+      }
+      if(b.format==='double'){
+        const alive=s.filter(x=>x.l<2);
+        if(alive.length<2)return null;
+        if(alive.length===2)return [game(alive[0].t,alive[1].t)];
+        return [0,1].flatMap(l=>{const g=alive.filter(x=>x.l===l);return g.length>1?pairUp(g,true):[];});
+      }
+      if(b.format==='swiss'&&b.rounds.length<Math.ceil(Math.log2(n)))return pairUp(s.sort((x,y)=>(y.w+y.bye)-(x.w+x.bye)),true);
+      return null;
+    }
+    function makeBracket(id) {
+      const m=meetups.find(x=>x.id===id),n=m.teams.n,format=$('format').value;
+      if(m.bracket&&!confirm('지금 대진표를 지우고 새로 만들까요?')){renderOnline(m);return;}
+      if(format==='points'&&n>8){toast('포인트제는 8팀까지 가능해요.');return;}
+      const b={format,rounds:[],ranks:[]},all=Array.from({length:n},(_,t)=>t);
+      if(format==='single'){
+        m.bracket=b;fillSingle(m,true);
+      }else if(format==='league'){
+        const r=n%2?[...all,null]:all;
+        for(let k=0;k<r.length-1;k++){
+          b.rounds.push(Array.from({length:r.length/2},(_,i)=>{const x=r[i],y=r[r.length-1-i];return x===null?game(y,null):game(x,y);}));
+          r.splice(1,0,r.pop());
+        }
+      }else if(format!=='points')b.rounds.push(pairUp(stats(b,n),false));
+      m.bracket=b;renderOnline(m);
+    }
+    function setWinner(id,r,i,w) {
+      const m=meetups.find(x=>x.id===id),b=m.bracket;
+      if(b.format!=='league')b.rounds.length=r+1;
+      b.rounds[r][i].w=w;
+      if(b.format!=='league'&&b.rounds[r].every(g=>g.w!==null)){const next=nextRound(b,m.teams.n);if(next)b.rounds.push(next);}
+      renderOnline(m);
+    }
+    function setRank(id,game,t,rank) {
+      const m=meetups.find(x=>x.id===id),row=m.bracket.ranks[game]||(m.bracket.ranks[game]=[]);
+      row.forEach((v,k)=>{if(v===rank&&rank)row[k]=0;});row[t]=rank;renderOnline(m);
+    }
+    function bracketHtml(m,host) {
+      const b=m.bracket,n=m.teams.n,off=host?'':'disabled';
+      if(!b||(b.format==='single'&&!b.slots))return '';
+      if(b.format==='single')return treeHtml(m,host);
+      if(b.format==='points'){
+        const total=Array.from({length:n},(_,t)=>({t,p:b.ranks.reduce((s,r)=>s+(r?.[t]?9-r[t]:0),0)})).sort((x,y)=>y.p-x.p);
+        return `<table class="points"><tr><th></th><th>1R</th><th>2R</th><th>3R</th><th>🏆</th></tr>${total.map(x=>`<tr><th>${teamName(x.t)}</th>${[0,1,2].map(g=>`<td><select ${off} aria-label="${teamName(x.t)} ${g+1}라운드 순위" onchange="setRank('${m.id}',${g},${x.t},+this.value)"><option value="0">-</option>${range(1,n,b.ranks[g]?.[x.t])}</select></td>`).join('')}<th>${x.p}</th></tr>`).join('')}</table>`;
+      }
+      const s=stats(b,n),done=b.rounds.every(r=>r.every(g=>g.w!==null));
+      const rank=[...s].sort((x,y)=>(y.w+y.bye*(b.format==='swiss'))-(x.w+x.bye*(b.format==='swiss'))||x.l-y.l);
+      const over=done&&(b.format==='league'||!nextRound(b,n));
+      const champ=b.format==='single'?b.rounds.at(-1)[0].w:rank[0].t;
+      const tied=(b.format==='league'||b.format==='swiss')&&rank[1]&&rank[1].w===rank[0].w;
+      return `<div class="rounds">${b.rounds.map((r,ri)=>`<div><b>${ri+1}R</b>${r.map((g,i)=>`<div class="match">${[g.a,g.b].map(t=>t===null?'<button disabled>부전승</button>':`<button ${off||g.b===null?'disabled':''} class="${g.w===t?'win':''}" onclick="setWinner('${m.id}',${ri},${i},${t})">${teamName(t)}</button>`).join('')}</div>`).join('')}</div>`).join('')}</div>`
+        +(over?`<p class="champ">${tied?'🤝 동률: 결정전이 필요해요':`🏆 ${teamName(champ)}`}</p>`:'')
+        +(b.format==='league'||b.format==='swiss'?`<p class="muted">${rank.map(x=>`${teamName(x.t)} ${x.w}승 ${x.l}패`).join(' · ')}</p>`:'');
+    }
+    let sel=null,drag=null,swapMode=false,swapFrom=null,boardFor=null;
+    const COLORS=['#e11d48','#2563eb','#16a34a','#f59e0b','#7c3aed','#0891b2','#ea580c','#db2777','#4d7c0f','#475569','#9333ea','#0d9488','#b91c1c','#1d4ed8','#a16207','#be185d'];
+    const meetupOf=id=>meetups.find(x=>x.id===id);
+    let stage=null;
+    const label=(m,t)=>m.teams.names?.[t]||teamName(t);
+    const short=(m,t)=>m.teams.names?.[t]?.slice(0,2)||String.fromCharCode(65+t);
+    function teamBoard(m,host) {
+      const {slots}=m.teams,used=new Set(slots.flat()),name=p=>escapeHtml(m.attendees.find(a=>a.id===p)?.name||'');
+      const item=(kind,key,text,cls,data='')=>`<button ${host?'':'disabled'} class="${cls} ${sel?.key===key?'sel':''}" ${data} onpointerdown="dragStart(event,'${m.id}','${kind}','${key}')" onclick="if(!event.detail)pickItem('${m.id}','${kind}','${key}')">${text}</button>`;
+      return `<div class="board"><div class="tcol">${slots.map((team,t)=>`<div class="team" style="--c:${COLORS[t]}"><div class="thr">${item('team',`t${t}`,`${escapeHtml(label(m,t))} ${team.filter(p=>name(p)).length}/${team.length}`,'thead',`data-team="${t}"`)}${host?`<button class="ren" aria-label="팀 이름" onclick="renameTeam('${m.id}',${t})">✎</button>`:''}</div>${team.map((p,i)=>item('slot',`${t}:${i}`,name(p)||'＋',name(p)?'slot full':'slot',`data-slot="${t}:${i}"`)).join('')}</div>`).join('')}</div>
+        <div class="roster" data-roster="1"><b>👥 ${m.attendees.filter(a=>!used.has(a.id)).length}</b>${[...m.attendees].sort((a,b)=>used.has(a.id)-used.has(b.id)).map(a=>item('person',a.id,escapeHtml(a.name),used.has(a.id)?'person used':'person')).join('')}</div></div>`;
+    }
+    function renameTeam(id,t) {
+      const m=meetupOf(id),v=prompt('팀 이름',label(m,t));if(v===null)return;
+      (m.teams.names||(m.teams.names=[]))[t]=v.trim().slice(0,10);renderOnline(m);
+    }
+    function openStage(id,mode) {
+      stage={id,mode};sel=null;const m=meetupOf(id);
+      if(mode==='bracket'&&!m.bracket&&canManage(m)){m.bracket={format:'single',rounds:[],ranks:[]};fillSingle(m,false);if(recommend(m)!=='single'){$('stage').innerHTML='';m.bracket=null;}}
+      $('stage').hidden=false;renderOnline(m);
+    }
+    function closeStage() { const m=meetupOf(stage.id);stage=null;$('stage').hidden=true;renderOnline(m); }
+    function drawStage(m) {
+      if(!stage||stage.id!==m.id)return;
+      const host=canManage(m),{n,size}=m.teams,el=$('stage'),keep=[...el.querySelectorAll('.tcol,.roster')].map(x=>x.scrollTop);
+      const format=m.bracket?.format||recommend(m);
+      const tools=stage.mode==='team'
+        ?`<select id="dTeamN" aria-label="팀 수" ${host?'':'disabled'} onchange="resizeTeams('${m.id}')">${range(2,16,n)}</select>팀×<select id="dTeamSize" aria-label="팀 인원" ${host?'':'disabled'} onchange="resizeTeams('${m.id}')">${range(1,10,size)}</select>명${host?`<button class="small-action" aria-label="무작위 편성" onclick="shuffleTeams('${m.id}')">🎲 무작위</button><button class="small-action" aria-label="대진표" onclick="openStage('${m.id}','bracket')">🏆 대진표</button>`:''}`
+        :(host?`<select id="format" aria-label="대진 방식" onchange="makeBracket('${m.id}')">${Object.entries(FORMATS).map(([k,v])=>`<option value="${k}" ${k===format?'selected':''}>${k===recommend(m)?'⭐ ':''}${v}</option>`).join('')}</select><button class="small-action" aria-label="무작위 추첨" onclick="makeBracket('${m.id}')">🎲 무작위</button><button class="small-action" aria-label="팀편성" onclick="openStage('${m.id}','team')">👥 팀편성</button>`:'');
+      el.innerHTML=`<div class="stage-head">${tools}<button class="close" aria-label="완료" onclick="closeStage()">✓</button></div>${stage.mode==='team'?teamBoard(m,host):`<div class="stage-body"><h3>${escapeHtml(m.title)}</h3>${bracketHtml(m,host)||'<div class="empty">아직 대진표가 없어요.</div>'}</div>`}`;
+      el.querySelectorAll('.tcol,.roster').forEach((x,i)=>x.scrollTop=keep[i]||0);
+    }
+    function fillSingle(m,random) {
+      const n=m.teams.n,teams=Array.from({length:n},(_,t)=>t);
+      let order=[1],sz=2**Math.ceil(Math.log2(n));
+      while(order.length<sz){const len=order.length*2+1;order=order.flatMap(x=>[x,len-x]);}
+      if(random)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]];}
+      m.bracket.slots=order.map(x=>x>n?null:teams[x-1]);m.bracket.picks={};
+    }
+    function place(m,pid,t,i) {
+      const s=m.teams.slots;let from=null;
+      s.forEach((team,a)=>team.forEach((v,b)=>{if(v===pid)from=[a,b];}));
+      if(from)s[from[0]][from[1]]=s[t][i];
+      s[t][i]=pid;
+    }
+    const emptyIn=(m,t)=>m.teams.slots[t].findIndex(v=>!m.attendees.some(a=>a.id===v));
+    function pickItem(id,kind,key) {
+      const m=meetupOf(id),pid=k=>{const [t,i]=k.split(':');return m.teams.slots[t][i];};
+      const next={kind,key},a=sel;sel=null;
+      if(!a)sel=next;
+      else if(a.key!==key){
+        const person=[a,next].find(x=>x.kind==='person'),slot=[a,next].find(x=>x.kind==='slot'),team=[a,next].find(x=>x.kind==='team');
+        if(person&&slot){const [t,i]=slot.key.split(':');place(m,person.key,+t,+i);}
+        else if(person&&team){const t=+team.key.slice(1),i=emptyIn(m,t);if(i<0)toast('빈자리가 없어요.');else place(m,person.key,t,i);if(a.kind==='team')sel=a;}
+        else if(a.kind==='slot'&&kind==='slot'&&pid(a.key)){const [t,i]=key.split(':');place(m,pid(a.key),+t,+i);}
+        else sel=next;
+      }
+      renderOnline(m);
+    }
+    function dragStart(e,id,kind,key,game,team) {
+      if(e.button)return;
+      drag={id,kind,key,game,team,x:e.clientX,y:e.clientY,label:e.currentTarget.textContent,ghost:null};
+    }
+    addEventListener('pointermove',e=>{
+      if(!drag||drag.kind==='team')return;
+      if(!drag.ghost){
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8||drag.label==='＋')return;
+        drag.ghost=Object.assign(document.createElement('div'),{className:'ghost',textContent:drag.label});document.body.append(drag.ghost);
+      }
+      drag.ghost.style.left=`${e.clientX}px`;drag.ghost.style.top=`${e.clientY}px`;
+      const box=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tcol,.roster');if(!box)return;const r=box.getBoundingClientRect();
+      if(e.clientY>r.bottom-50)box.scrollTop+=14;else if(e.clientY<r.top+60)box.scrollTop-=14;
+    });
+    addEventListener('pointercancel',()=>{drag?.ghost?.remove();drag=null;});
+    addEventListener('pointerup',e=>{
+      const d=drag;drag=null;if(!d)return;
+      if(d.kind==='leaf'){
+        d.ghost?.remove();
+        const to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-leaf]')?.dataset.leaf,m=meetupOf(d.id);
+        if(to!==undefined&&to!==d.key){
+          const v=[...m.bracket.slots];[v[d.key],v[to]]=[v[to],v[d.key]];
+          if(v.some((x,i)=>i%2===0&&x===null&&v[i+1]===null))toast('부전승끼리는 만날 수 없어요.');
+          else{m.bracket.slots=v;m.bracket.picks={};renderOnline(m);}
+        }else if(!d.ghost&&d.team>=0)pickWin(d.id,d.game,d.team);
+        return;
+      }
+      if(!d.ghost){pickItem(d.id,d.kind,d.key);return;}
+      d.ghost.remove();sel=null;
+      const m=meetupOf(d.id),el=document.elementFromPoint(e.clientX,e.clientY);
+      const pid=d.kind==='person'?d.key:m.teams.slots[d.key.split(':')[0]][d.key.split(':')[1]];
+      const slot=el?.closest('[data-slot]'),team=el?.closest('[data-team]');
+      if(slot){const [t,i]=slot.dataset.slot.split(':');place(m,pid,+t,+i);}
+      else if(team){const t=+team.dataset.team,i=emptyIn(m,t);if(i>=0)place(m,pid,t,i);}
+      else if(el?.closest('[data-roster]'))m.teams.slots.forEach(tm=>tm.forEach((v,k)=>{if(v===pid)tm[k]='';}));
+      renderOnline(m);
+    });
+    // 싱글 토너먼트: 첫 배치(slots)와 고른 승자(picks)만 저장하고 나머지는 계산
+    function tree(b) {
+      const rounds=[];let row=b.slots;
+      for(let r=0;row.length>1;r++){
+        const games=[];
+        for(let i=0;i<row.length/2;i++){
+          const x=row[i*2],y=row[i*2+1],bye=r===0&&(x===null||y===null),p=b.picks[`${r}-${i}`];
+          games.push({a:x,b:y,bye,w:bye?(x??y):(x!==null&&y!==null&&(p===x||p===y)?p:null)});
+        }
+        rounds.push(games);row=games.map(g=>g.w);
+      }
+      return rounds;
+    }
+    function pickWin(id,key,t) {
+      const m=meetupOf(id),p=m.bracket.picks;
+      if(p[key]===t)delete p[key];else p[key]=t;
+      renderOnline(m);
+    }
+    function swapSlot(id,i) {
+      const m=meetupOf(id),b=m.bracket;
+      if(swapFrom===null)swapFrom=i;
+      else{
+        const s=[...b.slots];[s[swapFrom],s[i]]=[s[i],s[swapFrom]];swapFrom=null;
+        if(s.some((v,k)=>k%2===0&&v===null&&s[k+1]===null))toast('부전승끼리는 만날 수 없어요.');
+        else{b.slots=s;b.picks={};}
+      }
+      renderOnline(m);
+    }
+    function treeHtml(m,host) {
+      const b=m.bracket,R=tree(b),k=R.length,leaf=b.slots.length,H=470,cy=200,step=k>2?Math.min(52,104/(k-2)):60;
+      const pos=(r,i)=>{
+        if(r===k-1)return {x:180,y:cy};
+        const half=R[r].length/2,right=i>=half,x=24+step*r;
+        return {x:right?360-x:x,y:10+((i%half)+.5)*(H-20)/half,right};
+      };
+      const badge=(t,x,y,attr,dim,ring)=>`<g ${attr} opacity="${dim?.35:1}"><rect x="${x-17}" y="${y-13}" width="34" height="26" rx="7" fill="${t===null?'#4b5563':COLORS[t]}" stroke="${ring?'#fee500':'none'}" stroke-width="2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${t===null?'?':escapeHtml(short(m,t))}</text></g>`;
+      let lines='',boxes='';
+      R.forEach((games,r)=>games.forEach((g,i)=>{
+        const c=pos(r,i);
+        if(r<k-1){const n=pos(r+1,Math.floor(i/2)),d=c.right?-1:1,sx=c.x+20*d,ex=n.x-20*d,mx=(sx+ex)/2;lines+=`<path d="M${sx} ${c.y}H${mx}V${n.y}H${ex}" fill="none" stroke="${g.w===null?'#4b5563':'#fee500'}" stroke-width="1.5"/>`;}
+        boxes+=`<rect x="${c.x-20}" y="${c.y-31}" width="40" height="62" rx="9" fill="#232936"/>`;
+        [g.a,g.b].forEach((t,q)=>{
+          const y=c.y+(q?14:-14),at=i*2+q,ready=!g.bye&&g.a!==null&&g.b!==null;
+          if(g.bye&&t===null){boxes+=`<g ${host?`data-leaf="${at}"`:''}><rect x="${c.x-17}" y="${y-13}" width="34" height="26" fill="transparent"/><text x="${c.x}" y="${y+4}" text-anchor="middle" font-size="9" fill="#9ca3af">부전승</text></g>`;return;}
+          const attr=!host?'':r===0?`data-leaf="${at}" onpointerdown="dragStart(event,'${m.id}','leaf','${at}','${r}-${i}',${ready?t:-1})"`:ready?`onclick="pickWin('${m.id}','${r}-${i}',${t})"`:'';
+          boxes+=badge(t,c.x,y,attr,g.w!==null&&g.w!==t,false);
+        });
+      }));
+      const champ=R[k-1][0].w;
+      let extra=`<text x="180" y="${cy-96}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">우승</text>${badge(champ,180,cy-72,'',false,champ!==null)}<text x="180" y="${H-40}" text-anchor="middle" font-size="64">🏆</text>`;
+      if(k>1){
+        const losers=R[k-2].map(g=>g.w===null||g.bye?null:g.w===g.a?g.b:g.a),win=losers.includes(b.picks.third)?b.picks.third:null;
+        extra+=`<text x="180" y="${cy+116}" text-anchor="middle" font-size="10" fill="#9ca3af">3·4위전</text>`+losers.map((t,i)=>badge(t,161+i*38,cy+84,host&&losers.every(v=>v!==null)?`onclick="pickWin('${m.id}','third',${t})"`:'',win!==null&&win!==t,win!==null&&win===t)).join('');
+      }
+      const legend=m.teams.slots.map((team,t)=>`<span><i style="background:${COLORS[t]}">${escapeHtml(short(m,t))}</i>${team.map(p=>escapeHtml(m.attendees.find(a=>a.id===p)?.name||'')).filter(Boolean).join(', ')||escapeHtml(label(m,t))}</span>`).join('');
+      return `<svg class="tree" viewBox="0 0 360 ${H}">${lines}${boxes}${extra}</svg><div class="legend">${legend}</div>`;
+    }
+    function renderOnline(m) {
+      save();
+      const host=canManage(m),me=m.attendees.find(a=>a.type==='member'&&a.name===CURRENT_USER),{n,size,slots}=m.teams,reason=closedReason(m);
+      const cta=me?(m.hostName===CURRENT_USER?'<button class="action dark" disabled>✓ 내가 여는 모임</button>':`<button class="action dark" onclick="leaveMeetup('${m.id}','${me.id}')">✓ 참석 중</button>`):`<button class="action" ${reason?'disabled':''} onclick="joinMeetup('${m.id}')">${reason||'참석하기'}</button>`;
+      const format=m.bracket?.format||recommend(m);
+      showModal(m.title,`<div class="bar">${cta}<button class="small-action" onclick="shareMeetupKakao('${m.id}')">공유</button>${m.link?`<button class="small-action" aria-label="접속" data-v="${escapeHtml(m.link)}" onclick="window.open(this.dataset.v,'_blank','noopener')">🎧 접속</button>`:''}${host?`<button class="small-action" onclick="openOnline('${m.id}')">수정</button><button class="small-action" onclick="deleteMeetup('${m.id}')">🗑️ 삭제</button>`:''}</div>
+        <p><b>${m.emoji} ${escapeHtml(m.category)}</b><br>📅 ${dateLabel(m.date)} ${escapeHtml(m.time)} · 👥 ${m.attendees.length}/${m.capacity} · 👑 ${escapeHtml(m.hostName)}</p>
+        <p>${escapeHtml(m.description||'')}</p>
+        <section class="section"><div class="chips">${m.attendees.map(a=>`<button class="chip" data-n="${escapeHtml(a.name)}" onclick="openProfile(this.dataset.n,'${m.id}')">👤 ${escapeHtml(a.name)}</button>`).join('')}</div></section>
+        <section class="section"><div class="head"><h4>👥 ${n}×${size}</h4><button class="small-action" aria-label="팀편성 열기" onclick="openStage('${m.id}','team')">✏️ 팀편성</button></div>${slots.map((tm,t)=>`<div class="change-item"><b style="color:${COLORS[t]}">${escapeHtml(label(m,t))}</b> ${tm.map(p=>escapeHtml(m.attendees.find(a=>a.id===p)?.name||'')).filter(Boolean).join(', ')||'-'}</div>`).join('')}</section>
+        <section class="section"><div class="head"><h4>대진표</h4><button class="small-action" aria-label="대진표 열기" onclick="openStage('${m.id}','bracket')">✏️ 대진표</button></div>${bracketHtml(m,false)}</section>`,true);
+      drawStage(m);
+    }
+    const ICONS={"참석하기": "🙋 참석하기", "공유": "📤 공유", "수정": "✏️ 수정", "복사": "📋 복사", "카테고리": "🏷️ 카테고리", "계열": "🗂️ 계열", "접속 링크": "🔗 접속 링크", "비밀번호": "🔑 비밀번호", "은행": "🏦 은행", "공지사항": "📢 공지사항", "✓ 참석 중": "✅ 참석 중", "✓ 내가 여는 모임": "👑 내 모임", "신청 마감": "⏳ 신청 마감", "정원 마감": "⛔ 정원 마감", "참석 중": "✅ 참석 중", "참석 가능": "🟢 모집 중", "종료": "🏁 종료", "모임 정보 수정": "✏️ 모임 수정", "추가": "＋ 추가", "✓ 회비": "💰 납부", "회비 미납": "💰 미납", "✓ 출석": "✅ 출석", "출석": "🚩 출석확인", "날짜": "📅 날짜", "시간": "🕒 시간", "시작 시간": "🕒 시간", "인원": "👥 인원", "회비": "💰 회비", "주최": "👑 주최", "장소": "📍 장소", "장소 / 상세 위치": "📍 장소", "참석 신청 마감": "⏳ 신청 마감", "정원 (명)": "👥 정원", "팀 수": "🛡️ 팀 수", "팀 인원": "👤 팀원", "모임명": "✏️ 모임명", "공개 설정": "👁️ 공개", "공개": "🌐 공개", "비공개": "🔒 비공개", "입장 비밀번호": "🔑 비밀번호", "회비 (1인 기준, 무료는 0원)": "💰 1인 회비", "입금 계좌": "💳 계좌", "모임 내용": "📝 내용", "자리 배치 편집기": "🪑 자리 배치", "자리 배치": "🪑 자리 배치", "모임 등록하기": "✅ 모임 등록", "변경 저장": "💾 변경 저장", "배치 저장": "💾 배치 저장", "저장": "💾 저장", "메뉴 저장": "💾 메뉴 저장", "취소": "✖ 취소", "회전 적용": "✔️ 회전 적용", "도면 편집 열기": "🪑 배치 편집", "배치 편집": "🪑 배치 편집", "도면 편집기 열기": "🪑 배치 편집", "입장하기": "🔓 입장", "비우기": "🚫 비우기", "선택 의자 삭제": "🗑️ 의자 삭제", "🔁 다른 모임 참석자 인수 / 인계": "🔁 참석자 인수·인계", "선택한 멤버 인수/인계 실행": "🔁 인계 실행"};
+    function iconize() {
+      document.querySelectorAll('.phone :is(button,label,.facts>div,.joined,.att-name,option,h4,summary,.card-bottom b,main>p,.generic-panel>b)').forEach(el=>{
+        for(const node of el.childNodes){
+          if(node.nodeType!==3)continue;
+          const old=node.nodeValue,key=old.trim();if(!key)continue;
+          let next=ICONS[key];
+          if(next===undefined){
+            next=old;
+            if(el.matches('.att-name'))next=old.replace(/ \(나\)$/,' ⭐나').replace(/ \(게스트\)$/,' 🤝게스트');
+            else if(el.matches('option'))next=old.replace(/^(.*) 동반$/,'🤝 $1');
+            else if(el.matches('h4'))next=old.replace('참석자','👥 참석자').replace(/회비 (\S+)명 제출/,'💰 $1 납부');
+            else if(el.matches('summary'))next=old.replace(/변경 내역 (\d+)건/,'📝 $1');
+            else if(el.matches('.card-bottom b'))next=old.replace(/^(\d+\/\d+)명$/,'👥 $1');
+            else if(el.matches('main>p,.generic-panel>b'))next=old.replace(/내가 참석한 모임 \((\d+)\)/,'🎟️ $1').replace('내 이름','👤').replace(' 모임 ',' 📌 ');
+          }
+          if(next===old)continue;
+          node.nodeValue=next;
+          if(el.matches('button,label,.facts>div')){el.title=key;el.setAttribute('aria-label',key);}
+          if(el.matches('label'))el.parentElement.querySelector('input,select,textarea')?.setAttribute('aria-label',key);
+        }
+      });
+      document.querySelectorAll('.chips .chip:first-child').forEach(c=>{const m=CATEGORIES.find(x=>x===c.textContent);if(m){c.title=m;c.textContent=m.split(' ')[0];}});
+      document.querySelectorAll('.chip.lock').forEach(c=>{if(c.textContent!=='🔒')c.textContent='🔒';});
+    }
+    new MutationObserver(iconize).observe(document.querySelector('.phone'),{childList:true,subtree:true});
+    iconize();
+    render();
+    initKakao();
+  </script>
+</body>
+</html>
